@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="description" content="Pregled kakovosti zraka in priporočilo za sprehod.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Zrak – kakovost zraka</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1718;--panel:#142526;--muted:#a9bcba;--line:#294142;--text:#f2f7f5}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,#102526,#091314 65%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{max-width:520px;margin:auto;padding:20px 16px 34px}
+    header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 22px}
+    .brand{font-size:13px;letter-spacing:.16em;font-weight:750;color:#c5d8d4}
+    .loc{font-size:13px;color:var(--muted);text-align:right}
+    .hero,.panel{background:rgba(20,37,38,.94);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 12px 35px #0003}
+    .hero{position:relative;overflow:hidden}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
+    .aqirow{display:flex;align-items:center;gap:18px;margin:12px 0 8px}
+    .score{font-size:76px;line-height:1;font-weight:750;letter-spacing:-.06em}
+    .grade{font-size:20px;font-weight:700}
+    .sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .advice{margin-top:18px;padding:14px 15px;border-radius:16px;background:#1c3833;border:1px solid #31574c}
+    .advice strong{display:block;font-size:16px}
+    .advice span{font-size:13px;color:#c1d5ce}
+    .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:24px 3px 12px}
+    h2{font-size:15px;margin:0}
+    .updated{font-size:11px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .metric{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}
+    .metric .name{font-size:13px;color:var(--muted)}
+    .metric .value{font-size:27px;font-weight:700;margin-top:5px;letter-spacing:-.03em}
+    .metric .unit{font-size:11px;color:var(--muted)}
+    .metric .status{font-size:11px;margin-top:7px;color:#b9d6cb}
+    .foot{font-size:12px;color:var(--muted);line-height:1.55;margin:18px 4px}
+    button{border:1px solid #456260;background:#203b3a;color:var(--text);padding:11px 14px;border-radius:13px;font:inherit;font-size:13px;font-weight:650}
+    button:active{transform:scale(.98)}
+    .actions{display:flex;gap:8px;align-items:center}
+    .error{display:none;margin-top:12px;color:#ffd2c9;font-size:13px}
+    .bar{height:7px;border-radius:10px;background:#294141;overflow:hidden;margin-top:15px}
+    .bar>i{display:block;height:100%;width:0;background:#72c6a1;border-radius:10px;transition:width .4s}
+    a{color:#b8dcd0}
+    @media(min-width:430px){main{padding-top:28px}.hero{padding:24px}.score{font-size:88px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">ZRAK <span style="color:#75c5a5">●</span></div>
+    <div class="loc" id="location">Določam lokacijo …</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Evropski indeks kakovosti zraka</div>
+    <div class="aqirow">
+      <div class="score" id="aqi">—</div>
+      <div>
+        <div class="grade" id="grade">Pridobivam podatke</div>
+        <div class="sub" id="aqiDesc">Meritve za tvojo lokacijo</div>
+      </div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="advice">
+      <strong id="walkTitle">Preverjam razmere …</strong>
+      <span id="walkText">Priporočilo bo temeljilo na evropskem indeksu kakovosti zraka.</span>
+    </div>
+    <div class="error" id="error"></div>
+  </section>
+
+  <div class="sectionhead">
+    <h2>Onesnaževala</h2>
+    <div class="actions">
+      <span class="updated" id="updated">—</span>
+      <button id="refresh" type="button">Osveži</button>
+    </div>
+  </div>
+  <section class="grid">
+    <div class="metric"><div class="name">PM2,5 · drobni delci</div><div class="value" id="pm25">—</div><div class="unit">µg/m³</div><div class="status" id="pm25s">—</div></div>
+    <div class="metric"><div class="name">PM10 · delci</div><div class="value" id="pm10">—</div><div class="unit">µg/m³</div><div class="status" id="pm10s">—</div></div>
+    <div class="metric"><div class="name">NO₂ · dušikov dioksid</div><div class="value" id="no2">—</div><div class="unit">µg/m³</div><div class="status" id="no2s">—</div></div>
+    <div class="metric"><div class="name">O₃ · prizemni ozon</div><div class="value" id="o3">—</div><div class="unit">µg/m³</div><div class="status" id="o3s">—</div></div>
+    <div class="metric"><div class="name">CO · ogljikov monoksid</div><div class="value" id="co">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
+    <div class="metric"><div class="name">SO₂ · žveplov dioksid</div><div class="value" id="so2">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
+  </section>
+
+  <p class="foot">
+    Vir: Open-Meteo Air Quality API. Podatki so modelna ocena za lokacijo, ne meritev s senzorja pred hišo. Indeks EAQI je evropski indeks; ni isto kot ameriški AQI. Vrednosti in priporočilo so informativni.
+    <br><br>Samodejna osvežitev približno vsakih 30 minut. Za natančnejšo lokalno sliko preveri tudi uradne meritve ARSO.
+  </p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fallback = {lat:46.0569, lon:14.5058, name:"Ljubljana"};
+const names = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
+const colors = ["#76c9a5","#b4d58c","#e5c76d","#e9a15f","#df796d","#bd647d"];
+function level(v){
+  if(v<=20)return 0;if(v<=40)return 1;if(v<=60)return 2;if(v<=80)return 3;if(v<=100)return 4;return 5;
+}
+function setMetric(id, value, digits=1){
+  $(id).textContent = Number.isFinite(value) ? (value<10?value.toFixed(digits):Math.round(value)) : "—";
+}
+function pmStatus(v, type){
+  if(!Number.isFinite(v))return "Ni podatka";
+  const limits = type==="pm25" ? [5,15,50,90] : [15,45,120,195];
+  return v<=limits[0]?"Nizka koncentracija":v<=limits[1]?"Zmerna koncentracija":v<=limits[2]?"Povišana koncentracija":"Visoka koncentracija";
+}
+function updateAdvice(aqi){
+  if(!Number.isFinite(aqi)){
+    $("walkTitle").textContent="Priporočilo ni na voljo";
+    $("walkText").textContent="Indeks trenutno ni bil vrnjen.";
+    return;
+  }
+  if(aqi<=20){$("walkTitle").textContent="Zelo primerno za sprehod";$("walkText").textContent="Kakovost zraka je dobra. Običajne aktivnosti na prostem so primerne.";}
+  else if(aqi<=40){$("walkTitle").textContent="Primerno za sprehod";$("walkText").textContent="Zrak je zadovoljive kakovosti. Običajen sprehod je praviloma v redu.";}
+  else if(aqi<=60){$("walkTitle").textContent="Sprehod je praviloma mogoč";$("walkText").textContent="Občutljive osebe naj spremljajo počutje in po potrebi zmanjšajo napor.";}
+  else if(aqi<=80){$("walkTitle").textContent="Razmisli o krajšem sprehodu";$("walkText").textContent="Občutljive osebe naj omejijo daljši ali intenziven napor na prostem.";}
+  else {$("walkTitle").textContent="Raje omeji dejavnosti na prostem";$("walkText").textContent="Zlasti občutljive osebe naj se izogibajo daljšemu naporu zunaj.";}
+}
+async function load(lat,lon,place){
+  $("error").style.display="none";$("aqiDesc").textContent="Posodabljam podatke …";
+  const params = new URLSearchParams({
+    latitude:lat, longitude:lon,
+    current:"european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide,sulphur_dioxide",
+    timezone:"auto"
+  });
+  try{
+    const r=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?"+params.toString());
+    if(!r.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+r.status+").");
+    const data=await r.json();const c=data.current||{};
+    const aqi=Number(c.european_aqi);
+    $("aqi").textContent=Number.isFinite(aqi)?Math.round(aqi):"—";
+    const l=Number.isFinite(aqi)?level(aqi):0;
+    $("grade").textContent=Number.isFinite(aqi)?names[l]:"Ni podatka";
+    $("grade").style.color=colors[l];$("aqi").style.color=colors[l];$("bar").style.width=Math.min(100,Math.max(3,(aqi||0)))+"%";$("bar").style.background=colors[l];
+    $("aqiDesc").textContent="European Air Quality Index (EAQI)";
+    updateAdvice(aqi);
+    setMetric("pm25",c.pm2_5);setMetric("pm10",c.pm10);setMetric("no2",c.nitrogen_dioxide);setMetric("o3",c.ozone);setMetric("co",c.carbon_monoxide);setMetric("so2",c.sulphur_dioxide);
+    $("pm25s").textContent=pmStatus(Number(c.pm2_5),"pm25");$("pm10s").textContent=pmStatus(Number(c.pm10),"pm10");
+    $("no2s").textContent="Modelna koncentracija";$("o3s").textContent="Modelna koncentracija";
+    $("location").textContent=place;
+    const t=c.time?new Date(c.time):new Date();
+    $("updated").textContent="Podatek: "+t.toLocaleTimeString("sl-SI",{hour:"2-digit",minute:"2-digit"});
+    localStorage.setItem("airLocation",JSON.stringify({lat,lon,place}));
+  }catch(e){
+    $("error").style.display="block";$("error").textContent=e.message+" Preveri internetno povezavo in poskusi znova.";
+    $("aqiDesc").textContent="Podatkov ni bilo mogoče pridobiti.";
+  }
+}
+async function start(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem("airLocation")||"null")}catch{}
+  const loc=saved||fallback;
+  $("location").textContent=loc.place||loc.name;
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p=>load(p.coords.latitude,p.coords.longitude,"Tvoja lokacija"),
+      ()=>load(loc.lat,loc.lon,loc.place||loc.name),
+      {enableHighAccuracy:false,timeout:7000,maximumAge:900000}
+    );
+  }else load(loc.lat,loc.lon,loc.place||loc.name);
+}
+$("refresh").addEventListener("click",start);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+start();
+setInterval(start,30*60*1000);
+</script>
+</body>
+</html>
