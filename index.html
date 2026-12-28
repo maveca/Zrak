@@ -91,6 +91,22 @@
     .instrument text{fill:var(--muted);font:10px system-ui,-apple-system,"Segoe UI",sans-serif}
     #pressureGauge text{font-size:9px}
     .weather-indicator{margin-top:var(--card-gap)}
+    .uv-indicator{margin-top:var(--card-gap)}
+    .uv-footer-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+    .uv-advice{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.4}
+    .uv-footer-row .expand-icon{margin-left:auto}
+    .sun-timeline{margin-top:12px}
+    .sun-timeline-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--muted);font-size:13px}
+    .sun-timeline-current{font-size:12px;text-align:right}
+    .sun-timeline-track{position:relative;height:14px;margin:10px 8px 4px}
+    .sun-timeline-track::before{position:absolute;top:5px;right:0;left:0;height:4px;border-radius:4px;background:var(--line);content:""}
+    .sun-timeline-daylight{position:absolute;top:5px;left:var(--sunrise-position,0%);width:var(--daylight-width,0%);height:4px;border-radius:4px;background:#f2bd5a}
+    .sun-timeline-solar-marker{position:absolute;top:2px;left:var(--solar-position,0%);width:2px;height:10px;transform:translateX(-50%);border-radius:2px;background:#bc7c14}
+    .sun-timeline-marker{position:absolute;top:0;left:var(--sun-position,0%);width:14px;height:14px;transform:translateX(-50%);border:3px solid var(--panel);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+    .sun-timeline-event-labels{position:relative;height:18px;margin:0 8px;color:var(--muted);font-size:10px}
+    .sun-timeline-event-label{position:absolute;left:var(--solar-position,0%);white-space:nowrap;transform:translateX(-50%)}
+    .sun-timeline-labels{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
+    .sun-timeline-message{margin:5px 0 0;color:var(--muted);font-size:11px}
     .precipitation-indicator{margin-top:var(--card-gap)}
     .precipitation-summary .metric-row{align-items:flex-end}
     .precipitation-meta-row{display:flex;align-items:center;justify-content:space-between}
@@ -367,11 +383,6 @@
           <div class="metric-meta"><div class="status">Pokritost neba</div><div class="unit">%</div></div>
           <svg class="instrument" id="cloudCoverGauge"></svg>
         </div>
-        <div class="metric">
-          <div class="metric-row"><div class="name">UV-indeks</div><div class="value" id="uv">—</div></div>
-          <div class="metric-meta"><div class="status" id="uvStatus">—</div><div class="unit">indeks</div></div>
-          <svg class="instrument" id="uvGauge"></svg>
-        </div>
       </section>
     </section>
   </details>
@@ -408,6 +419,47 @@
       </section>
     </details>
   </section>
+  <details class="hero-indicator uv-indicator" aria-labelledby="uvTitle">
+    <summary class="hero-summary">
+      <div class="metric-row">
+        <div class="name" id="uvTitle">UV-indeks</div>
+        <div class="value" id="uv">—</div>
+      </div>
+      <div class="metric-meta">
+        <div class="status" id="uvStatus">—</div>
+        <div class="unit">indeks</div>
+      </div>
+      <svg class="instrument" id="uvGauge"></svg>
+      <div class="uv-footer-row">
+        <p class="uv-advice" id="uvAdvice">Pridobivam UV-priporočilo …</p>
+        <span class="expand-icon" aria-hidden="true"></span>
+      </div>
+    </summary>
+    <section class="metric sun-position-card" aria-labelledby="sunPositionTitle">
+      <div class="name" id="sunPositionTitle">Položaj sonca</div>
+      <section class="sun-timeline" id="sunTimeline" aria-label="Časovnica dneva od polnoči do 23:59">
+        <div class="sun-timeline-heading">
+          <span>Trenutni čas</span>
+          <span class="sun-timeline-current" id="sunCurrent">Zdaj —</span>
+        </div>
+        <div class="sun-timeline-track" id="sunTimelineTrack">
+          <span class="sun-timeline-daylight" id="sunTimelineDaylight" aria-hidden="true"></span>
+          <span class="sun-timeline-solar-marker" id="sunriseMarker" aria-hidden="true"></span>
+          <span class="sun-timeline-solar-marker" id="sunsetMarker" aria-hidden="true"></span>
+          <span class="sun-timeline-marker" id="sunTimelineMarker" aria-hidden="true"></span>
+        </div>
+        <div class="sun-timeline-event-labels" id="sunTimelineEventLabels">
+          <span class="sun-timeline-event-label" id="sunriseTime">Vzhod —</span>
+          <span class="sun-timeline-event-label" id="sunsetTime">Zahod —</span>
+        </div>
+        <div class="sun-timeline-labels">
+          <span>00:00</span>
+          <span>23:59</span>
+        </div>
+        <p class="sun-timeline-message" id="sunTimelineMessage" hidden></p>
+      </section>
+    </section>
+  </details>
   <details class="hero-indicator calendar-indicator" aria-labelledby="calendarTitle">
     <summary class="hero-summary">
       <div class="calendar-row">
@@ -584,6 +636,52 @@ function minuteOfDay(value){
   if(!match)return NaN;
   const hour=Number(match[1]),minute=Number(match[2]);
   return hour<24&&minute<60?hour*60+minute:NaN;
+}
+let sunTimelineData=null;
+function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
+  sunTimelineData={sunrise,sunset,timeZone};
+  const sunriseMinute=minuteOfDay(sunrise),sunsetMinute=minuteOfDay(sunset);
+  const timeLabel=value=>Number.isFinite(minuteOfDay(value))?value.slice(11,16):"—";
+  const options={hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
+  if(timeZone)options.timeZone=timeZone;
+  const parts=new Intl.DateTimeFormat("en-GB",options).formatToParts(now);
+  const hour=Number(parts.find(part=>part.type==="hour")?.value);
+  const minute=Number(parts.find(part=>part.type==="minute")?.value);
+  const currentMinute=Number.isFinite(hour)&&Number.isFinite(minute)?hour*60+minute:NaN;
+  $("sunriseTime").textContent=`Vzhod ${timeLabel(sunrise)}`;
+  $("sunsetTime").textContent=`Zahod ${timeLabel(sunset)}`;
+  $("sunCurrent").textContent=`Zdaj ${Number.isFinite(currentMinute)?`${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`:"—"}`;
+  $("sunTimelineMessage").hidden=true;
+  if(!Number.isFinite(currentMinute)){
+    $("sunTimelineTrack").hidden=true;
+    $("sunTimelineEventLabels").hidden=true;
+    $("sunTimelineMessage").hidden=false;
+    $("sunTimelineMessage").textContent="Trenutnega časa ni mogoče določiti.";
+    return;
+  }
+  $("sunTimelineTrack").hidden=false;
+  $("sunTimelineMarker").style.setProperty("--sun-position",`${currentMinute/1439*100}%`);
+  const hasSunTimes=Number.isFinite(sunriseMinute)&&Number.isFinite(sunsetMinute)&&sunsetMinute>sunriseMinute;
+  $("sunTimelineEventLabels").hidden=!hasSunTimes;
+  $("sunTimelineDaylight").hidden=!hasSunTimes;
+  $("sunriseMarker").hidden=!hasSunTimes;
+  $("sunsetMarker").hidden=!hasSunTimes;
+  if(hasSunTimes){
+    const sunrisePosition=`${sunriseMinute/1439*100}%`;
+    const sunsetPosition=`${sunsetMinute/1439*100}%`;
+    $("sunriseMarker").style.setProperty("--solar-position",sunrisePosition);
+    $("sunsetMarker").style.setProperty("--solar-position",sunsetPosition);
+    $("sunriseTime").style.setProperty("--solar-position",sunrisePosition);
+    $("sunsetTime").style.setProperty("--solar-position",sunsetPosition);
+    $("sunTimelineDaylight").style.setProperty("--sunrise-position",sunrisePosition);
+    $("sunTimelineDaylight").style.setProperty("--daylight-width",`${(sunsetMinute-sunriseMinute)/1439*100}%`);
+  }else{
+    $("sunTimelineMessage").hidden=false;
+    $("sunTimelineMessage").textContent="Sončni časi trenutno niso na voljo.";
+  }
+}
+function updateSunTimeline(now=new Date()){
+  if(sunTimelineData)drawSunTimeline(sunTimelineData.sunrise,sunTimelineData.sunset,sunTimelineData.timeZone,now);
 }
 function timeOfDayOverlay(sunrise,sunset,timeZone,isDay,mode){
   if(mode==="morning"||mode==="evening")return {warm:0.3,dark:0};
@@ -1091,6 +1189,20 @@ function setMetric(id,value,gaugeId,config,label,digits=1){
   $(id).textContent=Number.isFinite(value)?(value<10?value.toFixed(digits):Math.round(value)):"—";
   drawGauge(gaugeId,value,config,label);
 }
+function updateUvAdvice(value){
+  if(!Number.isFinite(value)){
+    $("uvAdvice").textContent="UV-indeks in priporočilo trenutno nista na voljo.";
+    return;
+  }
+  const advice=[
+    "UV-sevanje je nizko; zaščita praviloma ni potrebna.",
+    "Okoli poldneva poišči senco ter uporabi zaščitna oblačila, pokrivalo in sončno kremo.",
+    "Med 10. in 16. uro omeji čas na soncu; poišči senco in uporabi sončno kremo z zaščitnim faktorjem SPF 30 ali več.",
+    "Med 10. in 16. uro se soncu raje izogibaj; če si zunaj, poišči senco in uporabi zaščito SPF 30 ali več.",
+    "Izogibaj se neposrednemu soncu, zlasti med 10. in 16. uro; uporabi senco, zaščitna oblačila in SPF 30 ali več."
+  ];
+  $("uvAdvice").textContent=advice[bandIndex(value,gauges.uv.steps)];
+}
 function updateAdvice(aqi){
   if(!Number.isFinite(aqi)){
     $("walkTitle").textContent="Priporočilo ni na voljo";
@@ -1149,6 +1261,7 @@ async function load(lat,lon,requestId){
     const daylightIndex=Array.isArray(daily.time)?Math.max(0,daily.time.indexOf(localDate)):0;
     const sunrise=Array.isArray(daily.sunrise)?daily.sunrise[daylightIndex]:null;
     const sunset=Array.isArray(daily.sunset)?daily.sunset[daylightIndex]:null;
+    drawSunTimeline(sunrise,sunset,data.timezone);
     const currentIsDay=numeric(current.is_day);
     weatherPhotoData={
       precipitation,visibilityMeters,intervalMinutes,code:weatherCode,format,cloudCover:numeric(current.cloud_cover),sunrise,sunset,
@@ -1184,7 +1297,9 @@ async function load(lat,lon,requestId){
     setMetric("cloudCover",cloudCover,"cloudCoverGauge",gauges.cloudCover,"Oblačnost",0);
     setMetric("uv",uv,"uvGauge",gauges.uv,"UV-indeks");
     $("uvStatus").textContent=Number.isFinite(uv)?levelNames[bandIndex(uv,gauges.uv.steps)]:"Ni podatka";
+    updateUvAdvice(uv);
   }else{
+    drawSunTimeline(null,null,null);
     $("weatherError").style.display="block";
     $("weatherError").textContent="Vremenskih podatkov trenutno ni mogoče pridobiti.";
     drawDailyForecast({},format);
@@ -1201,6 +1316,9 @@ async function load(lat,lon,requestId){
     $("visibility").textContent="—";
     drawGauge("visibilityGauge",NaN,gauges.visibility,"Vidljivost");
     $("visibilityStatus").textContent="Ni podatka";
+    setMetric("uv",NaN,"uvGauge",gauges.uv,"UV-indeks");
+    $("uvStatus").textContent="Ni podatka";
+    updateUvAdvice(NaN);
   }
   const airResult=results[0];
   if(airResult.status==="rejected"){
@@ -1289,7 +1407,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigat
 scheduleCalendarClock();
 start();
 setInterval(start,30*60*1000);
-setInterval(()=>{updateWeatherNowMarker();renderWeatherPhoto()},60*1000);
+setInterval(()=>{updateWeatherNowMarker();updateSunTimeline();renderWeatherPhoto()},60*1000);
 </script>
 </body>
 </html>
