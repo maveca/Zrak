@@ -31,8 +31,9 @@
     .score{font-size:clamp(76px,20vw,108px);line-height:.98;font-weight:700;letter-spacing:-.075em}
     .grade{font-size:21px;font-weight:650}
     .sub{font-size:13px;color:var(--muted);margin-top:4px}
-    .bar{height:6px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:17px}
-    .bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:10px;transition:width .4s}
+    .instrument{display:block;width:100%;height:49px;margin-top:12px;overflow:visible}
+    .instrument text{fill:var(--muted);font:10px system-ui,-apple-system,"Segoe UI",sans-serif}
+    .weather-grid{display:grid;grid-template-columns:1fr;gap:10px;padding:2px 0 18px}
     .advice{margin-top:19px;padding:16px 18px;border-radius:18px;background:var(--soft)}
     .advice strong{display:block;font-size:17px;font-weight:650}
     .advice span{font-size:13px;color:var(--muted)}
@@ -52,9 +53,11 @@
     .metric .name{font-size:12px;color:var(--muted)}
     .metric .value{font-size:clamp(24px,7vw,32px);font-weight:650;margin-top:6px;letter-spacing:-.04em}
     .metric .unit{font-size:11px;color:var(--muted)}
-    .metric .status{font-size:11px;margin-top:7px;color:var(--accent)}
+    .metric .status{font-size:11px;margin-top:4px;color:var(--accent)}
+    .metric-note{font-size:11px;color:var(--muted);margin:7px 0 0}
     .foot{font-size:12px;color:var(--muted);line-height:1.65;margin:24px 2px 0}
     a{color:var(--accent)}
+    @media(max-width:480px){.grid{grid-template-columns:1fr}}
     @media(max-width:390px){main{padding-inline:14px}.theme-picker button{padding:7px 8px;font-size:11px}}
   </style>
 </head>
@@ -85,7 +88,7 @@
         <div class="sub" id="aqiDesc">Meritve za tvojo lokacijo</div>
       </div>
     </div>
-    <div class="bar"><i id="bar"></i></div>
+    <svg class="instrument" id="aqiGauge"></svg>
     <div class="advice">
       <strong id="walkTitle">Preverjam razmere …</strong>
       <span id="walkText">Priporočilo bo temeljilo na evropskem indeksu kakovosti zraka.</span>
@@ -100,20 +103,40 @@
       <button id="refresh" type="button">Osveži</button>
     </div>
   </div>
+  <div class="error" id="weatherError"></div>
+  <details class="details">
+    <summary>Vreme</summary>
+    <section class="weather-grid">
+      <div class="metric">
+        <div class="name">Temperatura</div><div class="value" id="temperature">—</div><div class="unit">°C</div>
+        <svg class="instrument" id="temperatureGauge"></svg>
+        <p class="metric-note" id="temperatureNote">Občutena — · min — · maks —</p>
+        <div class="status">Temperatura zraka</div>
+      </div>
+      <div class="metric">
+        <div class="name">Veter</div><div class="value" id="wind">—</div><div class="unit">km/h</div>
+        <svg class="instrument" id="windGauge"></svg><div class="status" id="windStatus">—</div>
+      </div>
+      <div class="metric">
+        <div class="name">UV-indeks</div><div class="value" id="uv">—</div><div class="unit">indeks</div>
+        <svg class="instrument" id="uvGauge"></svg><div class="status" id="uvStatus">—</div>
+      </div>
+    </section>
+  </details>
   <details class="details">
     <summary>Podrobnosti o onesnaževalih</summary>
     <section class="grid">
-      <div class="metric"><div class="name">PM2,5 · drobni delci</div><div class="value" id="pm25">—</div><div class="unit">µg/m³</div><div class="status" id="pm25s">—</div></div>
-      <div class="metric"><div class="name">PM10 · delci</div><div class="value" id="pm10">—</div><div class="unit">µg/m³</div><div class="status" id="pm10s">—</div></div>
-      <div class="metric"><div class="name">NO₂ · dušikov dioksid</div><div class="value" id="no2">—</div><div class="unit">µg/m³</div><div class="status" id="no2s">—</div></div>
-      <div class="metric"><div class="name">O₃ · prizemni ozon</div><div class="value" id="o3">—</div><div class="unit">µg/m³</div><div class="status" id="o3s">—</div></div>
-      <div class="metric"><div class="name">CO · ogljikov monoksid</div><div class="value" id="co">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
-      <div class="metric"><div class="name">SO₂ · žveplov dioksid</div><div class="value" id="so2">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
+      <div class="metric"><div class="name">PM2,5 · drobni delci</div><div class="value" id="pm25">—</div><div class="unit">µg/m³</div><svg class="instrument" id="pm25Gauge"></svg><div class="status" id="pm25s">—</div></div>
+      <div class="metric"><div class="name">PM10 · delci</div><div class="value" id="pm10">—</div><div class="unit">µg/m³</div><svg class="instrument" id="pm10Gauge"></svg><div class="status" id="pm10s">—</div></div>
+      <div class="metric"><div class="name">NO₂ · dušikov dioksid</div><div class="value" id="no2">—</div><div class="unit">µg/m³</div><svg class="instrument" id="no2Gauge"></svg><div class="status" id="no2s">—</div></div>
+      <div class="metric"><div class="name">O₃ · prizemni ozon</div><div class="value" id="o3">—</div><div class="unit">µg/m³</div><svg class="instrument" id="o3Gauge"></svg><div class="status" id="o3s">—</div></div>
+      <div class="metric"><div class="name">CO · ogljikov monoksid</div><div class="value" id="co">—</div><div class="unit">µg/m³</div><svg class="instrument" id="coGauge"></svg><div class="status">Informativno · ni del EAQI</div></div>
+      <div class="metric"><div class="name">SO₂ · žveplov dioksid</div><div class="value" id="so2">—</div><div class="unit">µg/m³</div><svg class="instrument" id="so2Gauge"></svg><div class="status" id="so2s">—</div></div>
     </section>
   </details>
 
   <p class="foot">
-    Vir: Open-Meteo Air Quality API. Podatki so modelna ocena za lokacijo, ne meritev s senzorja pred hišo. Indeks EAQI je evropski indeks; ni isto kot ameriški AQI. Vrednosti in priporočilo so informativni.
+    Vir: Open-Meteo Air Quality in Weather API. Podatki so modelna ocena za lokacijo, ne meritev s senzorja pred hišo. Indeks EAQI je evropski indeks; ni isto kot ameriški AQI. Vrednosti in priporočilo so informativni. CO je informativen podatek in ni del EAQI.
     <br><br>Samodejna osvežitev približno vsakih 30 minut. Za natančnejšo lokalno sliko preveri tudi uradne meritve ARSO.
   </p>
 </main>
@@ -142,16 +165,67 @@ systemTheme.addEventListener("change",()=>{
 const fallback = {lat:46.0569, lon:14.5058, name:"Ljubljana"};
 const names = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
 const colors = ["#76c9a5","#b4d58c","#e5c76d","#e9a15f","#df796d","#bd647d"];
+const pollutantLevels = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
+const gauges = {
+  aqi:{min:0,max:120,steps:[0,20,40,60,80,100,120],labels:[0,20,40,60,80,100,120],colors},
+  pm25:{min:0,max:200,steps:[0,5,15,50,90,140,200],labels:[0,15,50,90,140,200],colors},
+  pm10:{min:0,max:400,steps:[0,15,45,120,195,270,400],labels:[0,45,120,195,270,400],colors},
+  no2:{min:0,max:300,steps:[0,10,25,60,100,150,300],labels:[0,25,60,100,150,300],colors},
+  o3:{min:0,max:300,steps:[0,60,100,120,160,180,300],labels:[0,60,100,120,160,180,300],colors},
+  so2:{min:0,max:800,steps:[0,20,40,125,190,275,800],labels:[0,40,125,190,275,800],colors},
+  co:{min:0,max:10000,steps:[0,2500,5000,7500,10000],labels:[0,2500,5000,7500,10000]},
+  temperature:{min:-20,max:40,steps:[-20,-10,0,10,20,30,40],labels:[-20,0,10,20,30,40],colors:["#5884b3","#73a9c2","#75b69b","#a9bd74","#e4b45e","#d77959"]},
+  wind:{min:0,max:140,steps:[0,1,6,12,20,29,39,50,62,75,89,103,118,140],labels:[0,20,39,62,89,118,140],colors:["#76c9a5","#93cf9a","#b4d58c","#c5d17f","#d1d279","#e5c76d","#e9b765","#e9a15f","#e58b62","#df796d","#d96f73","#cb6578","#bd647d"]},
+  uv:{min:0,max:15,steps:[0,3,6,8,11,15],labels:[0,3,6,8,11,15],colors:["#76c9a5","#e5c76d","#e9a15f","#df796d","#bd647d"]}
+};
+const levelNames = ["Nizek","Zmeren","Visok","Zelo visok","Izjemno visok"];
+const windNames = ["Brezvetrje","Komaj zaznaven veter","Lahen veter","Šibak veter","Zmeren veter","Svež veter","Močan veter","Zelo močan veter","Viharni veter","Vihar","Močan vihar","Orkanski veter","Orkan"];
+function svgElement(name,attrs={}){
+  const element=document.createElementNS("http://www.w3.org/2000/svg",name);
+  for(const [key,value] of Object.entries(attrs))element.setAttribute(key,value);
+  return element;
+}
+function drawGauge(id,value,config,label){
+  const svg=$(id);
+  svg.replaceChildren();
+  svg.setAttribute("role","img");
+  svg.setAttribute("viewBox","0 0 300 49");
+  svg.setAttribute("preserveAspectRatio","none");
+  const left=12,right=288,width=right-left,y=19;
+  const xFor=n=>left+((n-config.min)/(config.max-config.min))*width;
+  const bandColors=config.colors||[];
+  for(let i=0;i<config.steps.length-1;i++){
+    const from=xFor(config.steps[i]),to=xFor(config.steps[i+1]);
+    svg.append(svgElement("line",{x1:from,y1:y,x2:to,y2:y,stroke:bandColors[i]||"var(--line)","stroke-width":6,"stroke-linecap":"butt"}));
+  }
+  for(const tick of config.steps){
+    const x=xFor(tick);
+    svg.append(svgElement("line",{x1:x,y1:13,x2:x,y2:27,stroke:"var(--muted)","stroke-width":1,"stroke-opacity":".65"}));
+  }
+  for(const tick of config.labels){
+    const x=xFor(tick),anchor=tick===config.min?"start":tick===config.max?"end":"middle";
+    const text=svgElement("text",{x,y:44,"text-anchor":anchor});
+    text.textContent=String(tick);
+    svg.append(text);
+  }
+  if(Number.isFinite(value)){
+    const x=Math.max(left,Math.min(right,xFor(value)));
+    svg.append(svgElement("path",{d:`M ${x-5} 2 L ${x+5} 2 L ${x} 9 Z`,fill:"var(--text)"}));
+    svg.append(svgElement("line",{x1:x,y1:8,x2:x,y2:28,stroke:"var(--text)","stroke-width":2}));
+    svg.setAttribute("aria-label",`${label}: ${value}; lestvica od ${config.min} do ${config.max}`);
+  }else svg.setAttribute("aria-label",`${label}: ni podatka`);
+}
+function bandIndex(value,steps,exclusive=false){
+  let index=0;
+  while(index<steps.length-2&&(exclusive?value>steps[index+1]:value>=steps[index+1]))index++;
+  return index;
+}
 function level(v){
   if(v<=20)return 0;if(v<=40)return 1;if(v<=60)return 2;if(v<=80)return 3;if(v<=100)return 4;return 5;
 }
-function setMetric(id, value, digits=1){
-  $(id).textContent = Number.isFinite(value) ? (value<10?value.toFixed(digits):Math.round(value)) : "—";
-}
-function pmStatus(v, type){
-  if(!Number.isFinite(v))return "Ni podatka";
-  const limits = type==="pm25" ? [5,15,50,90] : [15,45,120,195];
-  return v<=limits[0]?"Nizka koncentracija":v<=limits[1]?"Zmerna koncentracija":v<=limits[2]?"Povišana koncentracija":"Visoka koncentracija";
+function setMetric(id,value,gaugeId,config,label,digits=1){
+  $(id).textContent=Number.isFinite(value)?(value<10?value.toFixed(digits):Math.round(value)):"—";
+  drawGauge(gaugeId,value,config,label);
 }
 function updateAdvice(aqi){
   if(!Number.isFinite(aqi)){
@@ -166,34 +240,78 @@ function updateAdvice(aqi){
   else {$("walkTitle").textContent="Raje omeji dejavnosti na prostem";$("walkText").textContent="Zlasti občutljive osebe naj se izogibajo daljšemu naporu zunaj.";}
 }
 async function load(lat,lon,place){
-  $("error").style.display="none";$("aqiDesc").textContent="Posodabljam podatke …";
-  const params = new URLSearchParams({
+  $("error").style.display="none";$("weatherError").style.display="none";$("aqiDesc").textContent="Posodabljam podatke …";
+  const airParams = new URLSearchParams({
     latitude:lat, longitude:lon,
     current:"european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,carbon_monoxide,sulphur_dioxide",
     timezone:"auto"
   });
-  try{
-    const r=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?"+params.toString());
-    if(!r.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+r.status+").");
-    const data=await r.json();const c=data.current||{};
-    const aqi=Number(c.european_aqi);
-    $("aqi").textContent=Number.isFinite(aqi)?Math.round(aqi):"—";
-    const l=Number.isFinite(aqi)?level(aqi):0;
-    $("grade").textContent=Number.isFinite(aqi)?names[l]:"Ni podatka";
-    $("grade").style.color=colors[l];$("aqi").style.color=colors[l];$("bar").style.width=Math.min(100,Math.max(3,(aqi||0)))+"%";$("bar").style.background=colors[l];
-    $("aqiDesc").textContent="European Air Quality Index (EAQI)";
-    updateAdvice(aqi);
-    setMetric("pm25",c.pm2_5);setMetric("pm10",c.pm10);setMetric("no2",c.nitrogen_dioxide);setMetric("o3",c.ozone);setMetric("co",c.carbon_monoxide);setMetric("so2",c.sulphur_dioxide);
-    $("pm25s").textContent=pmStatus(Number(c.pm2_5),"pm25");$("pm10s").textContent=pmStatus(Number(c.pm10),"pm10");
-    $("no2s").textContent="Modelna koncentracija";$("o3s").textContent="Modelna koncentracija";
-    $("location").textContent=place;
-    const t=c.time?new Date(c.time):new Date();
-    $("updated").textContent="Podatek: "+t.toLocaleTimeString("sl-SI",{hour:"2-digit",minute:"2-digit"});
-    localStorage.setItem("airLocation",JSON.stringify({lat,lon,place}));
-  }catch(e){
-    $("error").style.display="block";$("error").textContent=e.message+" Preveri internetno povezavo in poskusi znova.";
-    $("aqiDesc").textContent="Podatkov ni bilo mogoče pridobiti.";
+  const weatherParams = new URLSearchParams({
+    latitude:lat,longitude:lon,
+    current:"temperature_2m,apparent_temperature,wind_speed_10m,uv_index",
+    daily:"temperature_2m_min,temperature_2m_max",
+    temperature_unit:"celsius",wind_speed_unit:"kmh",timezone:"auto"
+  });
+  const request=async url=>{
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+response.status+").");
+    return response.json();
+  };
+  const results=await Promise.allSettled([
+    request("https://air-quality-api.open-meteo.com/v1/air-quality?"+airParams.toString()),
+    request("https://api.open-meteo.com/v1/forecast?"+weatherParams.toString())
+  ]);
+  const numeric=value=>typeof value==="number"&&Number.isFinite(value)?value:NaN;
+  const format=(value,digits=1)=>Number.isFinite(value)?new Intl.NumberFormat("sl-SI",{maximumFractionDigits:digits}).format(value):"—";
+  const weatherResult=results[1];
+  if(weatherResult.status==="fulfilled"){
+    const data=weatherResult.value,current=data.current||{},daily=data.daily||{};
+    const temperature=numeric(current.temperature_2m),feels=numeric(current.apparent_temperature);
+    const minimum=numeric(daily.temperature_2m_min?.[0]),maximum=numeric(daily.temperature_2m_max?.[0]);
+    const wind=numeric(current.wind_speed_10m),uv=numeric(current.uv_index);
+    setMetric("temperature",temperature,"temperatureGauge",gauges.temperature,"Temperatura");
+    $("temperatureNote").textContent=`Občutena ${format(feels)}° · min ${format(minimum)}° · maks ${format(maximum)}°`;
+    setMetric("wind",wind,"windGauge",gauges.wind,"Veter");
+    $("windStatus").textContent=Number.isFinite(wind)?windNames[bandIndex(wind,gauges.wind.steps)]:"Ni podatka";
+    setMetric("uv",uv,"uvGauge",gauges.uv,"UV-indeks");
+    $("uvStatus").textContent=Number.isFinite(uv)?levelNames[bandIndex(uv,gauges.uv.steps)]:"Ni podatka";
+  }else{
+    $("weatherError").style.display="block";
+    $("weatherError").textContent="Vremenskih podatkov trenutno ni mogoče pridobiti.";
   }
+  const airResult=results[0];
+  if(airResult.status==="rejected"){
+    $("error").style.display="block";
+    $("error").textContent=airResult.reason.message+" Preveri internetno povezavo in poskusi znova.";
+    $("aqiDesc").textContent="Podatkov ni bilo mogoče pridobiti.";
+    return;
+  }
+  const data=airResult.value,c=data.current||{},aqi=numeric(c.european_aqi);
+  $("aqi").textContent=Number.isFinite(aqi)?Math.round(aqi):"—";
+  const aqiLevel=Number.isFinite(aqi)?level(aqi):0;
+  $("grade").textContent=Number.isFinite(aqi)?names[aqiLevel]:"Ni podatka";
+  $("grade").style.color=colors[aqiLevel];$("aqi").style.color=colors[aqiLevel];
+  drawGauge("aqiGauge",aqi,gauges.aqi,"Evropski indeks kakovosti zraka");
+  $("aqiDesc").textContent="European Air Quality Index (EAQI)";
+  updateAdvice(aqi);
+  const metrics=[
+    ["pm25",c.pm2_5,"PM2,5"],["pm10",c.pm10,"PM10"],["no2",c.nitrogen_dioxide,"NO₂"],
+    ["o3",c.ozone,"O₃"],["co",c.carbon_monoxide,"CO"],["so2",c.sulphur_dioxide,"SO₂"]
+  ];
+  for(const [key,raw,label] of metrics){
+    const value=numeric(raw),config=gauges[key];
+    setMetric(key,value,key+"Gauge",config,label);
+    const status=$(key+"s");
+    if(status){
+      const index=Number.isFinite(value)?bandIndex(value,config.steps,true):-1;
+      status.textContent=index<0?"Ni podatka":pollutantLevels[index]||"Izjemno slaba";
+      if(index>=0)status.style.color=colors[Math.min(index,colors.length-1)];
+    }
+  }
+  $("location").textContent=place;
+  const t=c.time?new Date(c.time):new Date();
+  $("updated").textContent="Podatek: "+t.toLocaleTimeString("sl-SI",{hour:"2-digit",minute:"2-digit"});
+  try{localStorage.setItem("airLocation",JSON.stringify({lat,lon,place}))}catch{}
 }
 async function start(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem("airLocation")||"null")}catch{}
