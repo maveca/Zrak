@@ -9,9 +9,9 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Zrak – kakovost zraka</title>
   <style>
-    :root{color-scheme:light;--bg:#f4f2e9;--panel:#fffef9;--muted:#64736a;--line:#dce2d8;--text:#183b2c;--soft:#e9efe5;--accent:#47785b;--cloud-icon:#b8c0c4;--radius:5px;--card-gap:10px}
-    :root[data-theme="dark"]{color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5;--cloud-icon:#aeb8bc}
-    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5;--cloud-icon:#aeb8bc}}
+    :root{color-scheme:light;--bg:#f4f2e9;--panel:#fffef9;--muted:#64736a;--line:#dce2d8;--text:#183b2c;--soft:#e9efe5;--accent:#47785b;--moon:#6174c6;--moon-light:#d9ceff;--cloud-icon:#b8c0c4;--radius:5px;--card-gap:10px}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5;--moon:#aab8ff;--moon-light:#d9ceff;--cloud-icon:#aeb8bc}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5;--moon:#aab8ff;--moon-light:#d9ceff;--cloud-icon:#aeb8bc}}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;transition:background-color .2s,color .2s}
     main{max-width:560px;margin:auto;padding:22px var(--card-gap) 40px}
@@ -95,16 +95,26 @@
     .uv-footer-row{display:flex;align-items:center;gap:12px;margin-top:10px}
     .uv-advice{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.4}
     .uv-footer-row .expand-icon{margin-left:auto}
+    .sun-position-card,.moon-position-card{margin-top:12px}
+    .position-card-title{font-size:12px;color:var(--muted)}
+    .moon-phase{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border-radius:var(--radius);background:var(--soft)}
+    .moon-phase-icon{flex:0 0 auto;font-size:30px;line-height:1}
+    .moon-phase-copy{flex:1;min-width:0}
+    .moon-phase-name{font-size:13px;font-weight:600}
+    .moon-phase-illumination{font-size:11px;color:var(--muted);text-align:right}
     .sun-timeline{margin-top:12px}
     .sun-timeline-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--muted);font-size:13px}
     .sun-timeline-current{font-size:12px;text-align:right}
     .sun-timeline-track{position:relative;height:14px;margin:10px 8px 4px}
     .sun-timeline-track::before{position:absolute;top:5px;right:0;left:0;height:4px;border-radius:4px;background:var(--line);content:""}
     .sun-timeline-daylight{position:absolute;top:5px;left:var(--sunrise-position,0%);width:var(--daylight-width,0%);height:4px;border-radius:4px;background:#f2bd5a}
+    .moon-timeline-daylight{position:absolute;top:5px;left:var(--sunrise-position,0%);width:var(--daylight-width,0%);height:4px;border-radius:4px;background:var(--moon-light)}
     .sun-timeline-solar-marker{position:absolute;top:2px;left:var(--solar-position,0%);width:2px;height:10px;transform:translateX(-50%);border-radius:2px;background:#bc7c14}
+    .moon-timeline-marker{position:absolute;top:2px;left:var(--solar-position,0%);width:2px;height:10px;transform:translateX(-50%);border-radius:2px;background:var(--moon)}
     .sun-timeline-marker{position:absolute;top:0;left:var(--sun-position,0%);width:14px;height:14px;transform:translateX(-50%);border:3px solid var(--panel);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
     .sun-timeline-event-labels{position:relative;height:18px;margin:0 8px;color:var(--muted);font-size:10px}
-    .sun-timeline-event-label{position:absolute;left:var(--solar-position,0%);white-space:nowrap;transform:translateX(-50%)}
+    .sun-timeline-event-label{position:absolute;left:var(--solar-position,0%);white-space:nowrap;transform:translateX(var(--label-shift,-50%))}
+    .moon-timeline-event-labels{color:var(--moon)}
     .sun-timeline-labels{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
     .sun-timeline-message{margin:5px 0 0;color:var(--muted);font-size:11px}
     .precipitation-indicator{margin-top:var(--card-gap)}
@@ -123,6 +133,11 @@
     .daily-forecast-day{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;padding:7px 2px;border-radius:var(--radius);background:var(--soft);text-align:center}
     .daily-forecast-name{font-size:10px;color:var(--muted);white-space:nowrap}
     .daily-forecast-icon{height:24px;font-size:20px;line-height:24px}
+    .daily-forecast-icon .weather-precipitation-icon{width:24px;height:24px}
+    .weather-precipitation-icon{display:block;width:28px;height:26px}
+    .weather-rain-cloud{fill:var(--cloud-icon)}
+    .weather-rain-drop{fill:#4c95c6}
+    .weather-snowflake{fill:none;stroke:#77a9c5;stroke-width:1.5;stroke-linecap:round}
     .daily-forecast-temperatures{display:grid;font-size:11px;line-height:1.3}
     .daily-forecast-maximum{font-weight:650}
     .daily-forecast-minimum,.daily-forecast-precipitation{color:var(--muted)}
@@ -436,8 +451,8 @@
       </div>
     </summary>
     <section class="metric sun-position-card" aria-labelledby="sunPositionTitle">
-      <div class="name" id="sunPositionTitle">Položaj sonca</div>
-      <section class="sun-timeline" id="sunTimeline" aria-label="Časovnica dneva od polnoči do 23:59">
+      <div class="position-card-title" id="sunPositionTitle">Položaj sonca</div>
+      <section class="sun-timeline" id="sunTimeline" aria-label="Časovnica sončnega vzhoda in zahoda">
         <div class="sun-timeline-heading">
           <span>Trenutni čas</span>
           <span class="sun-timeline-current" id="sunCurrent">Zdaj —</span>
@@ -459,6 +474,39 @@
         <p class="sun-timeline-message" id="sunTimelineMessage" hidden></p>
       </section>
     </section>
+    <section class="metric moon-position-card" aria-labelledby="moonPositionTitle">
+      <div class="position-card-title" id="moonPositionTitle">Položaj lune</div>
+      <div class="moon-phase" id="moonPhase" role="img" aria-label="Faza lune se pridobiva">
+        <span class="moon-phase-icon" id="moonPhaseIcon" aria-hidden="true">◯</span>
+        <div class="moon-phase-copy">
+          <div class="name">Lunina mena</div>
+          <div class="moon-phase-name" id="moonPhaseName">Pridobivam fazo lune …</div>
+        </div>
+        <span class="moon-phase-illumination" id="moonIllumination">Osvetlitev —</span>
+      </div>
+      <section class="sun-timeline" id="moonTimeline" aria-label="Časovnica luninega vzhoda in zahoda">
+        <div class="sun-timeline-heading">
+          <span>Trenutni čas</span>
+          <span class="sun-timeline-current" id="moonCurrent">Zdaj —</span>
+        </div>
+        <div class="sun-timeline-track" id="moonTimelineTrack">
+          <span class="moon-timeline-daylight" id="moonTimelineDaylightEarly" aria-hidden="true" hidden></span>
+          <span class="moon-timeline-daylight" id="moonTimelineDaylightLate" aria-hidden="true" hidden></span>
+          <span class="moon-timeline-marker" id="moonriseMarker" aria-hidden="true" hidden></span>
+          <span class="moon-timeline-marker" id="moonsetMarker" aria-hidden="true" hidden></span>
+          <span class="sun-timeline-marker" id="moonNowMarker" aria-hidden="true"></span>
+        </div>
+        <div class="sun-timeline-event-labels moon-timeline-event-labels" id="moonTimelineEventLabels" hidden>
+          <span class="sun-timeline-event-label" id="moonriseTime"></span>
+          <span class="sun-timeline-event-label" id="moonsetTime"></span>
+        </div>
+        <div class="sun-timeline-labels">
+          <span>00:00</span>
+          <span>23:59</span>
+        </div>
+        <p class="sun-timeline-message" id="moonTimelineMessage">Pridobivam lunine čase …</p>
+      </section>
+    </section>
   </details>
   <details class="hero-indicator calendar-indicator" aria-labelledby="calendarTitle">
     <summary class="hero-summary">
@@ -477,7 +525,7 @@
   </details>
 
   <p class="foot">
-    Vir: Open-Meteo, BigDataCloud, ARSO, Unsplash, Wikimedia Commons, Pixabay.
+    Vir: Open-Meteo, USNO, BigDataCloud, ARSO, Unsplash, Wikimedia Commons, Pixabay.
     <br>Avtor: Aleksander Mavec.
     <br><br><span id="photoCredit" hidden>Vir fotografije: <a id="photoCreditSource" target="_blank" rel="noopener noreferrer"></a> · Licenca: <a id="photoCreditLicense" target="_blank" rel="noopener noreferrer"></a></span>
   </p>
@@ -539,19 +587,66 @@ const pressureLevels = ["Zelo nizek","Nizek","Običajen","Visok","Zelo visok"];
 const visibilityLevels = ["Gosta megla","Megla","Zmanjšana","Zmerna","Dobra"];
 const windNames = ["Brezvetrje","Komaj zaznaven veter","Lahen veter","Šibak veter","Zmeren veter","Svež veter","Močan veter","Zelo močan veter","Viharni veter","Vihar","Močan vihar","Orkanski veter","Orkan"];
 const windDirectionNames = ["S","SV","V","JV","J","JZ","Z","SZ"];
-function weatherPresentation(code,isDay){
+function weatherPresentation(code,isDay,precipitationAmount=NaN,precipitationProbability=NaN){
   if(code===0)return {description:isDay?"Jasno":"Jasna noč",icon:isDay?"☀️":"☾"};
   if(code===1)return {description:"Pretežno jasno",icon:isDay?"☀️":"☾"};
   if(code===2)return {description:"Delno oblačno",icon:isDay?"⛅":"☁"};
   if(code===3)return {description:"Oblačno",icon:"☁"};
   if(code===45||code===48)return {description:"Megla",icon:"≋"};
-  if(code>=51&&code<=57)return {description:"Pršenje",icon:"☂"};
-  if(code>=61&&code<=67)return {description:"Dež",icon:"☂"};
-  if(code===71||code===73||code===75||code===77)return {description:"Sneženje",icon:"❄"};
-  if(code===80||code===81||code===82)return {description:"Dežne plohe",icon:"☂"};
-  if(code===85||code===86)return {description:"Snežne plohe",icon:"❄"};
+  if(code>=51&&code<=57)return rainPresentation("Pršenje",code,precipitationAmount,precipitationProbability);
+  if(code>=61&&code<=67)return rainPresentation("Dež",code,precipitationAmount,precipitationProbability);
+  if(code===71||code===73||code===75||code===77)return {description:"Sneženje",icon:"❄",snowflakes:snowfallLevel(code,NaN)};
+  if(code===80||code===81||code===82)return rainPresentation("Dežne plohe",code,precipitationAmount,precipitationProbability);
+  if(code===85||code===86)return {description:"Snežne plohe",icon:"❄",snowflakes:snowfallLevel(code,NaN)};
   if(code===95||code===96||code===99)return {description:"Nevihta",icon:"⚡"};
   return {description:"Stanje ni na voljo",icon:"—"};
+}
+function rainPresentation(description,code,amount,probability){
+  const rainDrops=rainfallDropCount(code,amount,probability);
+  return rainDrops===0?{description:"Brez padavin",icon:"☁"}:{description,icon:"☁",rainDrops};
+}
+function rainfallDropCount(code,amount,probability){
+  if(Number.isFinite(amount)){
+    if(amount<=0&&probability===0)return 0;
+    if(amount<=2.5)return 1;
+    if(amount<=7.5)return 2;
+    return 3;
+  }
+  if([51,56,61,66,80].includes(code))return 1;
+  if([53,63,81].includes(code))return 2;
+  if([55,57,65,67,82].includes(code))return 3;
+  return 1;
+}
+function appendWeatherIcon(container,state){
+  if(!state.rainDrops&&!state.snowflakes){
+    container.textContent=state.icon;
+    return;
+  }
+  const icon=svgElement("svg",{class:"weather-precipitation-icon",viewBox:"0 0 32 28",focusable:"false"});
+  if(state.snowflakes){
+    const positions=state.snowflakes===1?[16]:state.snowflakes===2?[11,21]:[7,16,25];
+    for(const x of positions){
+      icon.append(svgElement("path",{
+        class:"weather-snowflake",
+        d:"M0-4.5V4.5M-3.9-2.25L3.9 2.25M-3.9 2.25L3.9-2.25M0-4.5L-1.2-3.3M0-4.5L1.2-3.3M0 4.5L-1.2 3.3M0 4.5L1.2 3.3",
+        transform:`translate(${x} 12)`
+      }));
+    }
+  }else{
+    icon.append(svgElement("path",{
+      class:"weather-rain-cloud",
+      d:"M7 18C3.9 18 2 15.9 2 13.1 2 10.1 4.3 8 7.5 8c1-3.8 4.3-6.5 8.6-6.5 4.6 0 7.8 2.8 8.6 6.7 3.2.3 5.3 2.4 5.3 5.2 0 2.8-2 4.6-5.1 4.6Z"
+    }));
+    const positions=state.rainDrops===1?[16]:state.rainDrops===2?[12,20]:[8,16,24];
+    for(const x of positions){
+      icon.append(svgElement("path",{
+        class:"weather-rain-drop",
+        d:"M0 0C0 0-2 3-2 4.5a2 2 0 0 0 4 0C2 3 0 0 0 0Z",
+        transform:`translate(${x} 20)`
+      }));
+    }
+  }
+  container.append(icon);
 }
 const rainProfiles=[
   {opacity:0.17,duration:2.5},
@@ -632,27 +727,54 @@ function updateWeatherPhoto(precipitation,visibilityMeters,intervalMinutes,code,
 }
 let weatherPhotoData=null;
 function minuteOfDay(value){
-  const match=typeof value==="string"?value.match(/T(\d{2}):(\d{2})/):null;
+  const match=typeof value==="string"?value.match(/(?:^|T)(\d{2}):(\d{2})/):null;
   if(!match)return NaN;
   const hour=Number(match[1]),minute=Number(match[2]);
   return hour<24&&minute<60?hour*60+minute:NaN;
 }
 let sunTimelineData=null;
-function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
-  sunTimelineData={sunrise,sunset,timeZone};
-  const sunriseMinute=minuteOfDay(sunrise),sunsetMinute=minuteOfDay(sunset);
-  const timeLabel=value=>Number.isFinite(minuteOfDay(value))?value.slice(11,16):"—";
+let moonTimelineData=null;
+function drawMoonPhase(phase,illumination,message="Faza lune trenutno ni na voljo."){
+  const phases={
+    "new moon":{name:"Mlaj",icon:"🌑"},
+    "waxing crescent":{name:"Rastoči srp",icon:"🌒"},
+    "first quarter":{name:"Prvi krajec",icon:"🌓"},
+    "waxing gibbous":{name:"Rastoča izbočena luna",icon:"🌔"},
+    "full moon":{name:"Ščip",icon:"🌕"},
+    "waning gibbous":{name:"Padajoča izbočena luna",icon:"🌖"},
+    "last quarter":{name:"Zadnji krajec",icon:"🌗"},
+    "waning crescent":{name:"Padajoči srp",icon:"🌘"}
+  };
+  const current=typeof phase==="string"?phases[phase.toLowerCase()]:null;
+  const illuminationLabel=typeof illumination==="string"&&/^\d+(?:\.\d+)?%$/.test(illumination)
+    ?`Osvetljenost ${illumination}`:"Osvetljenost —";
+  $("moonPhaseIcon").textContent=current?.icon||"◯";
+  $("moonPhaseName").textContent=current?.name||message;
+  $("moonIllumination").textContent=illuminationLabel;
+  $("moonPhase").setAttribute("aria-label",`${current?.name||message}; ${illuminationLabel}`);
+}
+function currentMinuteForZone(timeZone,now){
   const options={hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
   if(timeZone)options.timeZone=timeZone;
   const parts=new Intl.DateTimeFormat("en-GB",options).formatToParts(now);
   const hour=Number(parts.find(part=>part.type==="hour")?.value);
   const minute=Number(parts.find(part=>part.type==="minute")?.value);
-  const currentMinute=Number.isFinite(hour)&&Number.isFinite(minute)?hour*60+minute:NaN;
+  return Number.isFinite(hour)&&Number.isFinite(minute)?{hour,minute,value:hour*60+minute}:null;
+}
+function setEventPosition(element,eventMinute){
+  element.style.setProperty("--solar-position",`${eventMinute/1439*100}%`);
+  element.style.setProperty("--label-shift",eventMinute/1439<0.08?"0%":eventMinute/1439>0.92?"-100%":"-50%");
+}
+function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
+  sunTimelineData={sunrise,sunset,timeZone};
+  const sunriseMinute=minuteOfDay(sunrise),sunsetMinute=minuteOfDay(sunset);
+  const timeLabel=value=>Number.isFinite(minuteOfDay(value))?value.slice(value.length>5?11:0,value.length>5?16:5):"—";
+  const current=currentMinuteForZone(timeZone,now);
   $("sunriseTime").textContent=`Vzhod ${timeLabel(sunrise)}`;
   $("sunsetTime").textContent=`Zahod ${timeLabel(sunset)}`;
-  $("sunCurrent").textContent=`Zdaj ${Number.isFinite(currentMinute)?`${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`:"—"}`;
+  $("sunCurrent").textContent=`Zdaj ${current?`${String(current.hour).padStart(2,"0")}:${String(current.minute).padStart(2,"0")}`:"—"}`;
   $("sunTimelineMessage").hidden=true;
-  if(!Number.isFinite(currentMinute)){
+  if(!current){
     $("sunTimelineTrack").hidden=true;
     $("sunTimelineEventLabels").hidden=true;
     $("sunTimelineMessage").hidden=false;
@@ -660,7 +782,7 @@ function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
     return;
   }
   $("sunTimelineTrack").hidden=false;
-  $("sunTimelineMarker").style.setProperty("--sun-position",`${currentMinute/1439*100}%`);
+  $("sunTimelineMarker").style.setProperty("--sun-position",`${current.value/1439*100}%`);
   const hasSunTimes=Number.isFinite(sunriseMinute)&&Number.isFinite(sunsetMinute)&&sunsetMinute>sunriseMinute;
   $("sunTimelineEventLabels").hidden=!hasSunTimes;
   $("sunTimelineDaylight").hidden=!hasSunTimes;
@@ -669,10 +791,10 @@ function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
   if(hasSunTimes){
     const sunrisePosition=`${sunriseMinute/1439*100}%`;
     const sunsetPosition=`${sunsetMinute/1439*100}%`;
-    $("sunriseMarker").style.setProperty("--solar-position",sunrisePosition);
-    $("sunsetMarker").style.setProperty("--solar-position",sunsetPosition);
-    $("sunriseTime").style.setProperty("--solar-position",sunrisePosition);
-    $("sunsetTime").style.setProperty("--solar-position",sunsetPosition);
+    setEventPosition($("sunriseMarker"),sunriseMinute);
+    setEventPosition($("sunsetMarker"),sunsetMinute);
+    setEventPosition($("sunriseTime"),sunriseMinute);
+    setEventPosition($("sunsetTime"),sunsetMinute);
     $("sunTimelineDaylight").style.setProperty("--sunrise-position",sunrisePosition);
     $("sunTimelineDaylight").style.setProperty("--daylight-width",`${(sunsetMinute-sunriseMinute)/1439*100}%`);
   }else{
@@ -680,8 +802,54 @@ function drawSunTimeline(sunrise,sunset,timeZone,now=new Date()){
     $("sunTimelineMessage").textContent="Sončni časi trenutno niso na voljo.";
   }
 }
+function drawMoonTimeline(moonrise,moonset,timeZone,message="Lunini časi še niso pridobljeni.",now=new Date()){
+  moonTimelineData={moonrise,moonset,timeZone,message};
+  const moonriseMinute=minuteOfDay(moonrise),moonsetMinute=minuteOfDay(moonset);
+  const timeLabel=value=>Number.isFinite(minuteOfDay(value))?value.slice(value.length>5?11:0,value.length>5?16:5):"—";
+  const current=currentMinuteForZone(timeZone,now);
+  $("moonriseTime").textContent=`Lunin vzhod ${timeLabel(moonrise)}`;
+  $("moonsetTime").textContent=`Lunin zahod ${timeLabel(moonset)}`;
+  $("moonCurrent").textContent=`Zdaj ${current?`${String(current.hour).padStart(2,"0")}:${String(current.minute).padStart(2,"0")}`:"—"}`;
+  $("moonTimelineTrack").hidden=!current;
+  $("moonNowMarker").hidden=!current;
+  if(current)$("moonNowMarker").style.setProperty("--sun-position",`${current.value/1439*100}%`);
+  const hasMoonrise=Number.isFinite(moonriseMinute),hasMoonset=Number.isFinite(moonsetMinute);
+  const earlyMoonlight=$("moonTimelineDaylightEarly"),lateMoonlight=$("moonTimelineDaylightLate");
+  earlyMoonlight.hidden=true;
+  lateMoonlight.hidden=true;
+  $("moonriseMarker").hidden=!hasMoonrise;
+  $("moonsetMarker").hidden=!hasMoonset;
+  $("moonriseTime").hidden=!hasMoonrise;
+  $("moonsetTime").hidden=!hasMoonset;
+  $("moonTimelineEventLabels").hidden=!(hasMoonrise||hasMoonset);
+  if(hasMoonrise){
+    setEventPosition($("moonriseMarker"),moonriseMinute);
+    setEventPosition($("moonriseTime"),moonriseMinute);
+  }
+  if(hasMoonset){
+    setEventPosition($("moonsetMarker"),moonsetMinute);
+    setEventPosition($("moonsetTime"),moonsetMinute);
+  }
+  if(hasMoonrise&&hasMoonset){
+    if(moonriseMinute<=moonsetMinute){
+      earlyMoonlight.style.setProperty("--sunrise-position",`${moonriseMinute/1439*100}%`);
+      earlyMoonlight.style.setProperty("--daylight-width",`${(moonsetMinute-moonriseMinute)/1439*100}%`);
+      earlyMoonlight.hidden=false;
+    }else{
+      earlyMoonlight.style.setProperty("--sunrise-position","0%");
+      earlyMoonlight.style.setProperty("--daylight-width",`${moonsetMinute/1439*100}%`);
+      lateMoonlight.style.setProperty("--sunrise-position",`${moonriseMinute/1439*100}%`);
+      lateMoonlight.style.setProperty("--daylight-width",`${(1439-moonriseMinute)/1439*100}%`);
+      earlyMoonlight.hidden=false;
+      lateMoonlight.hidden=false;
+    }
+  }
+  $("moonTimelineMessage").textContent=current?message:"Trenutnega časa ni mogoče določiti.";
+  $("moonTimelineMessage").hidden=Boolean(current&&!message);
+}
 function updateSunTimeline(now=new Date()){
   if(sunTimelineData)drawSunTimeline(sunTimelineData.sunrise,sunTimelineData.sunset,sunTimelineData.timeZone,now);
+  if(moonTimelineData)drawMoonTimeline(moonTimelineData.moonrise,moonTimelineData.moonset,moonTimelineData.timeZone,moonTimelineData.message,now);
 }
 function timeOfDayOverlay(sunrise,sunset,timeZone,isDay,mode){
   if(mode==="morning"||mode==="evening")return {warm:0.3,dark:0};
@@ -871,7 +1039,7 @@ function drawWeatherTimeline(hourly,startIndex,timeZone){
     icon.className=state.icon==="☁"?"weather-hour-icon cloud-icon":"weather-hour-icon";
     icon.setAttribute("aria-hidden","true");
     icon.title=state.description;
-    icon.textContent=state.icon;
+    appendWeatherIcon(icon,state);
     const tick=document.createElement("span");
     tick.className="weather-hour-tick";
     tick.setAttribute("aria-hidden","true");
@@ -913,10 +1081,13 @@ function drawDailyForecast(daily,format){
     if(typeof date!=="string")continue;
     const codeValue=daily.weather_code?.[index];
     const code=typeof codeValue==="number"&&Number.isFinite(codeValue)?codeValue:NaN;
-    const state=weatherPresentation(code,true);
+    const precipitationValue=daily.precipitation_sum?.[index];
+    const precipitationAmount=typeof precipitationValue==="number"&&Number.isFinite(precipitationValue)?precipitationValue:NaN;
     const highValue=daily.temperature_2m_max?.[index];
     const lowValue=daily.temperature_2m_min?.[index];
     const probabilityValue=daily.precipitation_probability_max?.[index];
+    const probabilityForRain=typeof probabilityValue==="number"&&Number.isFinite(probabilityValue)?probabilityValue:NaN;
+    const state=weatherPresentation(code,true,precipitationAmount,probabilityForRain);
     const high=typeof highValue==="number"&&Number.isFinite(highValue)?format(highValue,0):"—";
     const low=typeof lowValue==="number"&&Number.isFinite(lowValue)?format(lowValue,0):"—";
     const probability=typeof probabilityValue==="number"&&Number.isFinite(probabilityValue)?`${format(probabilityValue,0)}%`:"—";
@@ -932,7 +1103,7 @@ function drawDailyForecast(daily,format){
     icon.className="daily-forecast-icon";
     icon.setAttribute("aria-hidden","true");
     icon.title=state.description;
-    icon.textContent=state.icon;
+    appendWeatherIcon(icon,state);
     const temperatures=document.createElement("span");
     temperatures.className="daily-forecast-temperatures";
     const maximum=document.createElement("span");
@@ -1228,7 +1399,7 @@ async function load(lat,lon,requestId){
     latitude:lat,longitude:lon,
     current:"temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,uv_index,weather_code,is_day,visibility",
     hourly:"temperature_2m,wind_speed_10m,precipitation_probability,weather_code,is_day,pressure_msl",
-    daily:"weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,sunrise,sunset",
+    daily:"weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max,sunrise,sunset",
     temperature_unit:"celsius",wind_speed_unit:"kmh",timezone:"auto"
   });
   const request=async url=>{
@@ -1261,7 +1432,46 @@ async function load(lat,lon,requestId){
     const daylightIndex=Array.isArray(daily.time)?Math.max(0,daily.time.indexOf(localDate)):0;
     const sunrise=Array.isArray(daily.sunrise)?daily.sunrise[daylightIndex]:null;
     const sunset=Array.isArray(daily.sunset)?daily.sunset[daylightIndex]:null;
+    const utcOffsetSeconds=numeric(data.utc_offset_seconds);
     drawSunTimeline(sunrise,sunset,data.timezone);
+    drawMoonTimeline(null,null,data.timezone,"Pridobivam lunine čase …");
+    drawMoonPhase(null,null,"Pridobivam fazo lune …");
+    if(localDate&&Number.isFinite(utcOffsetSeconds)){
+      const moonParams=new URLSearchParams({
+        date:localDate,
+        coords:`${lat},${lon}`,
+        tz:String(utcOffsetSeconds/3600),
+        ID:"ZrakPWA"
+      });
+      request("https://aa.usno.navy.mil/api/rstt/oneday?"+moonParams.toString()).then(response=>{
+        if(requestId!==locationRequestId)return;
+        const lunar=response?.properties?.data;
+        if(response?.error||!lunar||!Array.isArray(lunar.moondata)){
+          throw new Error(response?.error||"USNO ni vrnil luninih časov.");
+        }
+        drawMoonPhase(lunar.curphase,lunar.fracillum);
+        const eventTime=phen=>{
+          const time=lunar.moondata.find(event=>event?.phen===phen)?.time;
+          return typeof time==="string"&&Number.isFinite(minuteOfDay(time))?time:null;
+        };
+        const moonrise=eventTime("Rise"),moonset=eventTime("Set");
+        const missingTimes=[];
+        if(!moonrise)missingTimes.push("vzhod");
+        if(!moonset)missingTimes.push("zahod");
+        const moonMessage=missingTimes.length===2
+          ?"Lunin vzhod in zahod za ta dan nista na voljo."
+          :missingTimes.length===1?`Lunin ${missingTimes[0]} za ta dan ni na voljo.`:"";
+        drawMoonTimeline(moonrise,moonset,data.timezone,moonMessage);
+      }).catch(error=>{
+        if(requestId!==locationRequestId)return;
+        drawMoonTimeline(null,null,data.timezone,"Luninih časov trenutno ni mogoče pridobiti.");
+        drawMoonPhase(null,null,"Faze lune trenutno ni mogoče pridobiti.");
+        console.error("Luninih časov ni bilo mogoče pridobiti iz USNO API.",error);
+      });
+    }else{
+      drawMoonTimeline(null,null,data.timezone,"Lunini časi za to lokacijo niso na voljo.");
+      drawMoonPhase(null,null,"Faza lune za to lokacijo ni na voljo.");
+    }
     const currentIsDay=numeric(current.is_day);
     weatherPhotoData={
       precipitation,visibilityMeters,intervalMinutes,code:weatherCode,format,cloudCover:numeric(current.cloud_cover),sunrise,sunset,
@@ -1300,6 +1510,8 @@ async function load(lat,lon,requestId){
     updateUvAdvice(uv);
   }else{
     drawSunTimeline(null,null,null);
+    drawMoonTimeline(null,null,null,"Lunini časi trenutno niso na voljo.");
+    drawMoonPhase(null,null,"Faza lune trenutno ni na voljo.");
     $("weatherError").style.display="block";
     $("weatherError").textContent="Vremenskih podatkov trenutno ni mogoče pridobiti.";
     drawDailyForecast({},format);
