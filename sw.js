@@ -1,5 +1,5 @@
-const CACHE="zrak-pwa-v71";
-const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
+const CACHE="zrak-pwa-v76";
+const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/ljubljana-kongresni-trg.jpg","./assets/belinka-factory.jpg","./assets/brown-coal-mine.jpg","./assets/te-tol.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener("fetch",e=>{
