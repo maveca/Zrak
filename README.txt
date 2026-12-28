@@ -3,11 +3,12 @@
 ## Kaj je vključeno
 - Slovenski prikaz evropskega indeksa kakovosti zraka (EAQI).
 - PM2,5, PM10, NO₂, O₃, CO in SO₂.
-- Poskus uporabe trenutne lokacije; če dovoljenje ni dano, uporabi Ljubljano.
+- Poskus uporabe trenutne lokacije; če dovoljenje ni dano, uporabi shranjeno lokacijo ali Ljubljano.
+- Ime kraja trenutne GPS-lokacije prikaže s povratnim geokodiranjem prek BigDataCloud.
 - Samodejno osveževanje na 30 minut.
 - Izbira svetle, temne ali sistemske barvne teme.
-- Fotografija narave kot ilustrativno vizualno središče; podrobnosti onesnaževal so razširljive.
-- EAQI in posamezni kazalniki imajo številčno skalo, pragove, oznake in kazalec; vreme prikazuje temperaturo, občuteno temperaturo, dnevni minimum/maksimum, veter in UV-indeks.
+- Fotografija narave kot ilustrativno vizualno središče z vremenskimi sloji za padavine (rosenje kot pikice, tri stopnje dežja in snega ter toča), vidljivost/meglo, pokritost oblakov, bliske ob nevihti ter toplo svetlobo ob zori in mraku oziroma zatemnitev ponoči glede na sončni vzhod in zahod. V lokalnem načinu za razvijalce (file://) je mogoče sloje, oblačnost in del dneva simulirati z izbirniki pod fotografijo; vremenski podatki pri tem ostanejo nespremenjeni.
+- EAQI, vremenske razmere in koledar so prikazani v razširljivih karticah. Koledar prikazuje trenutni čas in datum ter ob razširitvi celoten mesec z navigacijo na prejšnji in naslednji mesec. Vreme vključuje opis stanja in ikonsko napoved za naslednjih šest ur z označenim trenutnim časom, praktično priporočilo za sprehod, temperaturo, občuteno temperaturo, dnevni minimum/maksimum, vlago, vidljivost z lestvico od dobre vidljivosti do goste megle, padavine, trend zračnega tlaka, veter, oblačnost in UV-indeks.
 - Namestitev na začetni zaslon Androida, ko je aplikacija objavljena na HTTPS naslovu.
 
 ## Kako jo najlažje odpreš in namestiš
@@ -17,4 +18,4 @@
 4. Izberi meni ⋮ → »Dodaj na začetni zaslon« oziroma »Namesti aplikacijo«.
 
 ## Pomembno
-To je prva delujoča osnova, ne medicinski ali uradni opozorilni sistem. Podatki prihajajo iz Open-Meteo Air Quality API in Weather API ter so modelne ocene, ne nujno meritve najbližje merilne postaje. Pragovi onesnaževal sledijo evropskemu indeksu kakovosti zraka EEA; CO je prikazan informativno in ni del EAQI. EAQI je evropska lestvica in ni enak ameriškemu AQI.
+To je prva delujoča osnova, ne medicinski ali uradni opozorilni sistem. Podatki prihajajo iz Open-Meteo Air Quality API in Weather API ter so modelne ocene, ne nujno meritve najbližje merilne postaje. Za prikaz imena kraja se trenutne GPS-koordinate pošljejo tudi storitvi BigDataCloud Reverse Geocoding API. Pragovi onesnaževal sledijo evropskemu indeksu kakovosti zraka EEA; CO je prikazan informativno in ni del EAQI. EAQI je evropska lestvica in ni enak ameriškemu AQI.
