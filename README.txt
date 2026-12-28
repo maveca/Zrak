@@ -5,6 +5,8 @@
 - PM2,5, PM10, NO₂, O₃, CO in SO₂.
 - Poskus uporabe trenutne lokacije; če dovoljenje ni dano, uporabi Ljubljano.
 - Samodejno osveževanje na 30 minut.
+- Izbira svetle, temne ali sistemske barvne teme.
+- Fotografija narave kot ilustrativno vizualno središče; podrobnosti onesnaževal so razširljive.
 - Namestitev na začetni zaslon Androida, ko je aplikacija objavljena na HTTPS naslovu.
 
 ## Kako jo najlažje odpreš in namestiš

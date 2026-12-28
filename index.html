@@ -3,55 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102a2a">
+  <meta name="theme-color" content="#f4f2e9">
   <meta name="description" content="Pregled kakovosti zraka in priporočilo za sprehod.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Zrak – kakovost zraka</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1718;--panel:#142526;--muted:#a9bcba;--line:#294142;--text:#f2f7f5}
+    :root{color-scheme:light;--bg:#f4f2e9;--panel:#fffef9;--muted:#64736a;--line:#dce2d8;--text:#183b2c;--soft:#e9efe5;--accent:#47785b}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#202725;--panel:#2a3330;--muted:#b2beb6;--line:#3e4a44;--text:#eef3ed;--soft:#35443b;--accent:#9bc6a5}}
     *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(160deg,#102526,#091314 65%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    main{max-width:520px;margin:auto;padding:20px 16px 34px}
-    header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 22px}
-    .brand{font-size:13px;letter-spacing:.16em;font-weight:750;color:#c5d8d4}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;transition:background-color .2s,color .2s}
+    main{max-width:560px;margin:auto;padding:22px 18px 40px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 2px 22px}
+    .brand{font-size:13px;letter-spacing:.16em;font-weight:750}
     .loc{font-size:13px;color:var(--muted);text-align:right}
-    .hero,.panel{background:rgba(20,37,38,.94);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 12px 35px #0003}
-    .hero{position:relative;overflow:hidden}
-    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:700}
-    .aqirow{display:flex;align-items:center;gap:18px;margin:12px 0 8px}
-    .score{font-size:76px;line-height:1;font-weight:750;letter-spacing:-.06em}
-    .grade{font-size:20px;font-weight:700}
+    .theme-picker{display:flex;align-items:center;gap:4px;width:max-content;margin-bottom:20px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .theme-picker button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+    .theme-picker button[aria-pressed="true"]{background:var(--soft);color:var(--text)}
+    button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .photo{height:clamp(210px,58vw,310px);margin:0;overflow:hidden;border-radius:26px;background:#8b9b8a}
+    .photo img{display:block;width:100%;height:100%;object-fit:cover}
+    .photo-note{font-size:11px;color:var(--muted);margin:8px 4px 0}
+    .hero{padding:26px 4px 0}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:700}
+    .aqirow{display:flex;align-items:center;gap:18px;margin:8px 0 6px}
+    .score{font-size:clamp(76px,20vw,108px);line-height:.98;font-weight:700;letter-spacing:-.075em}
+    .grade{font-size:21px;font-weight:650}
     .sub{font-size:13px;color:var(--muted);margin-top:4px}
-    .advice{margin-top:18px;padding:14px 15px;border-radius:16px;background:#1c3833;border:1px solid #31574c}
-    .advice strong{display:block;font-size:16px}
-    .advice span{font-size:13px;color:#c1d5ce}
-    .sectionhead{display:flex;align-items:center;justify-content:space-between;margin:24px 3px 12px}
-    h2{font-size:15px;margin:0}
-    .updated{font-size:11px;color:var(--muted)}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .metric{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}
-    .metric .name{font-size:13px;color:var(--muted)}
-    .metric .value{font-size:27px;font-weight:700;margin-top:5px;letter-spacing:-.03em}
+    .bar{height:6px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:17px}
+    .bar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:10px;transition:width .4s}
+    .advice{margin-top:19px;padding:16px 18px;border-radius:18px;background:var(--soft)}
+    .advice strong{display:block;font-size:17px;font-weight:650}
+    .advice span{font-size:13px;color:var(--muted)}
+    .error{display:none;margin-top:12px;color:#a33e32;font-size:13px}
+    :root[data-theme="dark"] .error{color:#ffb6a8}
+    .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 2px 12px}
+    h2{font-size:16px;margin:0;font-weight:650}
+    .updated{font-size:11px;color:var(--muted);text-align:right}
+    #refresh{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px;border-radius:12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+    .details{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .details summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 2px;cursor:pointer;list-style:none;font-weight:650}
+    .details summary::-webkit-details-marker{display:none}
+    .details summary::after{content:"+";font-size:20px;color:var(--muted);font-weight:400}
+    .details[open] summary::after{content:"−"}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0 18px}
+    .metric{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+    .metric .name{font-size:12px;color:var(--muted)}
+    .metric .value{font-size:clamp(24px,7vw,32px);font-weight:650;margin-top:6px;letter-spacing:-.04em}
     .metric .unit{font-size:11px;color:var(--muted)}
-    .metric .status{font-size:11px;margin-top:7px;color:#b9d6cb}
-    .foot{font-size:12px;color:var(--muted);line-height:1.55;margin:18px 4px}
-    button{border:1px solid #456260;background:#203b3a;color:var(--text);padding:11px 14px;border-radius:13px;font:inherit;font-size:13px;font-weight:650}
-    button:active{transform:scale(.98)}
-    .actions{display:flex;gap:8px;align-items:center}
-    .error{display:none;margin-top:12px;color:#ffd2c9;font-size:13px}
-    .bar{height:7px;border-radius:10px;background:#294141;overflow:hidden;margin-top:15px}
-    .bar>i{display:block;height:100%;width:0;background:#72c6a1;border-radius:10px;transition:width .4s}
-    a{color:#b8dcd0}
-    @media(min-width:430px){main{padding-top:28px}.hero{padding:24px}.score{font-size:88px}}
+    .metric .status{font-size:11px;margin-top:7px;color:var(--accent)}
+    .foot{font-size:12px;color:var(--muted);line-height:1.65;margin:24px 2px 0}
+    a{color:var(--accent)}
+    @media(max-width:390px){main{padding-inline:14px}.theme-picker button{padding:7px 8px;font-size:11px}}
   </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="brand">ZRAK <span style="color:#75c5a5">●</span></div>
+    <div class="brand">ZRAK <span style="color:var(--accent)">●</span></div>
     <div class="loc" id="location">Določam lokacijo …</div>
   </header>
+
+  <nav class="theme-picker" aria-label="Barvna tema">
+    <button type="button" data-theme-choice="light" aria-pressed="false">Svetla</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">Temna</button>
+    <button type="button" data-theme-choice="system" aria-pressed="true">Sistem</button>
+  </nav>
+
+  <figure class="photo">
+    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85" alt="Naravna gorska pokrajina z jezerom" fetchpriority="high">
+  </figure>
+  <p class="photo-note">Fotografija je ilustrativna in ne prikazuje trenutnih razmer.</p>
 
   <section class="hero">
     <div class="eyebrow">Evropski indeks kakovosti zraka</div>
@@ -71,20 +94,23 @@
   </section>
 
   <div class="sectionhead">
-    <h2>Onesnaževala</h2>
+    <h2>Trenutno stanje</h2>
     <div class="actions">
       <span class="updated" id="updated">—</span>
       <button id="refresh" type="button">Osveži</button>
     </div>
   </div>
-  <section class="grid">
-    <div class="metric"><div class="name">PM2,5 · drobni delci</div><div class="value" id="pm25">—</div><div class="unit">µg/m³</div><div class="status" id="pm25s">—</div></div>
-    <div class="metric"><div class="name">PM10 · delci</div><div class="value" id="pm10">—</div><div class="unit">µg/m³</div><div class="status" id="pm10s">—</div></div>
-    <div class="metric"><div class="name">NO₂ · dušikov dioksid</div><div class="value" id="no2">—</div><div class="unit">µg/m³</div><div class="status" id="no2s">—</div></div>
-    <div class="metric"><div class="name">O₃ · prizemni ozon</div><div class="value" id="o3">—</div><div class="unit">µg/m³</div><div class="status" id="o3s">—</div></div>
-    <div class="metric"><div class="name">CO · ogljikov monoksid</div><div class="value" id="co">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
-    <div class="metric"><div class="name">SO₂ · žveplov dioksid</div><div class="value" id="so2">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
-  </section>
+  <details class="details">
+    <summary>Podrobnosti o onesnaževalih</summary>
+    <section class="grid">
+      <div class="metric"><div class="name">PM2,5 · drobni delci</div><div class="value" id="pm25">—</div><div class="unit">µg/m³</div><div class="status" id="pm25s">—</div></div>
+      <div class="metric"><div class="name">PM10 · delci</div><div class="value" id="pm10">—</div><div class="unit">µg/m³</div><div class="status" id="pm10s">—</div></div>
+      <div class="metric"><div class="name">NO₂ · dušikov dioksid</div><div class="value" id="no2">—</div><div class="unit">µg/m³</div><div class="status" id="no2s">—</div></div>
+      <div class="metric"><div class="name">O₃ · prizemni ozon</div><div class="value" id="o3">—</div><div class="unit">µg/m³</div><div class="status" id="o3s">—</div></div>
+      <div class="metric"><div class="name">CO · ogljikov monoksid</div><div class="value" id="co">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
+      <div class="metric"><div class="name">SO₂ · žveplov dioksid</div><div class="value" id="so2">—</div><div class="unit">µg/m³</div><div class="status">Informativni podatek</div></div>
+    </section>
+  </details>
 
   <p class="foot">
     Vir: Open-Meteo Air Quality API. Podatki so modelna ocena za lokacijo, ne meritev s senzorja pred hišo. Indeks EAQI je evropski indeks; ni isto kot ameriški AQI. Vrednosti in priporočilo so informativni.
@@ -93,6 +119,26 @@
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const themeButtons = document.querySelectorAll("[data-theme-choice]");
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+function setTheme(theme){
+  if(!["light","dark","system"].includes(theme))theme="system";
+  document.documentElement.dataset.theme=theme;
+  themeButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===theme)));
+  themeMeta.content=theme==="dark"||(theme==="system"&&systemTheme.matches)?"#202725":"#f4f2e9";
+}
+let savedTheme="system";
+try{savedTheme=localStorage.getItem("zrakTheme")||"system"}catch{}
+setTheme(savedTheme);
+themeButtons.forEach(button=>button.addEventListener("click",()=>{
+  const theme=button.dataset.themeChoice;
+  setTheme(theme);
+  try{localStorage.setItem("zrakTheme",theme)}catch{}
+}));
+systemTheme.addEventListener("change",()=>{
+  if((document.documentElement.dataset.theme||"system")==="system")setTheme("system");
+});
 const fallback = {lat:46.0569, lon:14.5058, name:"Ljubljana"};
 const names = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
 const colors = ["#76c9a5","#b4d58c","#e5c76d","#e9a15f","#df796d","#bd647d"];
