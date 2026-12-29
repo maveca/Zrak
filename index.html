@@ -27,7 +27,6 @@
     .weather-photo-effects{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
     .photo-time-of-day-effect{position:absolute;inset:0;background:#ff8436;opacity:0;transition:opacity 1s,background-color 1s}
     .photo.is-warm-time .photo-time-of-day-effect{opacity:var(--time-warm-opacity,.3)}
-    .photo.is-night .photo-time-of-day-effect{background:#091020;opacity:var(--time-dark-opacity,.58)}
     .photo-cloud-effect{position:absolute;top:0;right:0;left:0;height:40%;background:transparent}
     .photo.is-overcast .photo-cloud-effect{clip-path:polygon(0 0,100% 0,100% 70%,96% 73%,93% 69%,89% 77%,84% 72%,80% 80%,75% 74%,70% 82%,65% 76%,60% 86%,55% 78%,50% 88%,45% 78%,40% 85%,35% 73%,30% 82%,25% 72%,20% 79%,15% 68%,10% 76%,5% 68%,0 78%)}
     .photo-cloud-puff{position:absolute;display:block;left:var(--cloud-left);top:var(--cloud-top);width:30%;height:36%;border-radius:50%;background:var(--cloud-color,#e0e7ee);box-shadow:inset 0 2px 7px rgba(255,255,255,.22);filter:blur(2px)}
@@ -218,7 +217,7 @@
   </header>
 
   <figure class="photo" id="weatherPhoto">
-    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85" alt="Naravna gorska pokrajina z jezerom" fetchpriority="high">
+    <img src="./assets/mountain-lake.jpg" alt="Naravna gorska pokrajina z jezerom" fetchpriority="high">
     <div class="weather-photo-effects" aria-hidden="true">
       <div class="photo-cloud-effect" id="photoCloudEffect">
         <span class="photo-cloud-puff" style="--cloud-left:0%;--cloud-top:0%"></span>
@@ -555,12 +554,12 @@ systemTheme.addEventListener("change",()=>{
 const fallback = {lat:46.0569, lon:14.5058, name:"Ljubljana"};
 const names = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
 const airQualityPhotos=[
-  {url:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85",alt:"Čista gorska pokrajina z jezerom"},
-  {url:"https://images.unsplash.com/photo-1697820376270-79aeae517286?auto=format&fit=crop&w=1200&q=85",alt:"Slovenska vasica Spodnja Idrija med zelenimi pobočji"},
-  {url:"./assets/ljubljana-kongresni-trg.jpg",alt:"Ljubljanski grad nad Kongresnim trgom",credit:{author:"Rok Hodej",source:"https://commons.wikimedia.org/wiki/File:Kongresni_trg,_Ljubljana_(14126162610).jpg",license:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0/"}},
-  {url:"./assets/belinka-factory.jpg",alt:"Industrijski obrat Belinka v Podgorici pri Ljubljani",credit:{author:"Bostjan46",source:"https://commons.wikimedia.org/wiki/File:Belinka_Soteska_Ljubljana.jpg",license:"Javna domena",licenseUrl:"https://commons.wikimedia.org/wiki/File:Belinka_Soteska_Ljubljana.jpg"}},
-  {url:"./assets/brown-coal-mine.jpg",alt:"Velik površinski kop lignita z bagrom na dnevni svetlobi",credit:{author:"Pixabay",source:"https://pixabay.com/photos/landscape-open-pit-mining-mining-4359640/",license:"Pixabay Content License",licenseUrl:"https://pixabay.com/service/license-summary/"}},
-  {url:"./assets/te-tol.jpg",alt:"Termoelektrarna Toplarna Ljubljana pod dnevnim nebom",credit:{author:"Petar Milošević",source:"https://commons.wikimedia.org/wiki/File:TE-TOL_(Ljubljana_Power_Station,_Slovenia,_2025).jpg",license:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0/"}}
+  {url:"./assets/mountain-lake.jpg",nightUrl:"./night-assets/mountain-lake-night.jpg",alt:"Čista gorska pokrajina z jezerom",nightAlt:"Nočna gorska pokrajina ob jezeru pod zvezdami"},
+  {url:"./assets/spodnja-idrija.jpg",nightUrl:"./night-assets/spodnja-idrija-night.jpg",alt:"Slovenska vasica Spodnja Idrija med zelenimi pobočji",nightAlt:"Nočna podoba Spodnje Idrije z osvetljenimi hišami"},
+  {url:"./assets/ljubljana-kongresni-trg.jpg",nightUrl:"./night-assets/ljubljana-kongresni-trg-night.jpg",alt:"Ljubljanski grad nad Kongresnim trgom",nightAlt:"Nočni Kongresni trg z osvetljenimi mestnimi okni",credit:{author:"Rok Hodej",source:"https://commons.wikimedia.org/wiki/File:Kongresni_trg,_Ljubljana_(14126162610).jpg",license:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0/"}},
+  {url:"./assets/highway-traffic.jpg",nightUrl:"./night-assets/highway-traffic-night.jpg",alt:"Avtocesta z gosto kolono avtomobilov pod širokim nebom",nightAlt:"Nočna avtocesta z lučmi avtomobilov v gneči",objectPosition:"50% 0%",credit:{author:"Alexander Ruiz",source:"https://unsplash.com/photos/a-highway-filled-with-lots-of-traffic-under-a-blue-sky-KfH5xBGCZCA",license:"Unsplash License",licenseUrl:"https://unsplash.com/license"}},
+  {url:"./assets/city-haze.jpg",nightUrl:"./night-assets/city-haze-night.jpg",alt:"Mestno obzorje v zmerni meglici, stavbe so še razločno vidne",nightAlt:"Nočno mestno obzorje z osvetljenimi stavbami v meglici",objectPosition:"50% 0%",credit:{author:"David Kristianto",source:"https://unsplash.com/photos/city-skyline-shrouded-in-a-hazy-atmosphere-m_c65fciPoY",license:"Unsplash License",licenseUrl:"https://unsplash.com/license"}},
+  {url:"./assets/factory-smoke.jpg",nightUrl:"./night-assets/factory-smoke-night.jpg",alt:"Industrijski obrat z več gostimi dimnimi izpusti",nightAlt:"Nočni industrijski obrat z osvetljenimi dimniki in dimom",credit:{author:"Jeremiah Naicker",source:"https://unsplash.com/photos/a-factory-with-smoke-coming-out-of-its-stacks-0COaTqIXf6A",license:"Unsplash License",licenseUrl:"https://unsplash.com/license"}}
 ];
 const colors = ["#76c9a5","#b4d58c","#e5c76d","#e9a15f","#df796d","#bd647d"];
 const pollutantLevels = ["Dobra","Zadovoljiva","Zmerna","Slaba","Zelo slaba","Izjemno slaba"];
@@ -852,21 +851,19 @@ function updateSunTimeline(now=new Date()){
   if(moonTimelineData)drawMoonTimeline(moonTimelineData.moonrise,moonTimelineData.moonset,moonTimelineData.timeZone,moonTimelineData.message,now);
 }
 function timeOfDayOverlay(sunrise,sunset,timeZone,isDay,mode){
-  if(mode==="morning"||mode==="evening")return {warm:0.3,dark:0};
-  if(mode==="midday")return {warm:0,dark:0};
-  if(mode==="night")return {warm:0,dark:0.58};
+  if(mode==="morning"||mode==="evening")return {warm:0.3,night:false};
+  if(mode==="midday")return {warm:0,night:false};
+  if(mode==="night")return {warm:0,night:true};
   const sunriseMinute=minuteOfDay(sunrise),sunsetMinute=minuteOfDay(sunset);
   if(!Number.isFinite(sunriseMinute)||!Number.isFinite(sunsetMinute)){
-    return isDay===false?{warm:0,dark:0.58}:{warm:0,dark:0};
+    return isDay===false?{warm:0,night:true}:{warm:0,night:false};
   }
   const options={hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
   if(timeZone)options.timeZone=timeZone;
   const parts=new Intl.DateTimeFormat("en-GB",options).formatToParts(new Date());
   const hour=Number(parts.find(part=>part.type==="hour")?.value);
   const minute=Number(parts.find(part=>part.type==="minute")?.value);
-  if(!Number.isFinite(hour)||!Number.isFinite(minute)){
-    return isDay===false?{warm:0,dark:0.58}:{warm:0,dark:0};
-  }
+  if(!Number.isFinite(hour)||!Number.isFinite(minute))return isDay===false?{warm:0,night:true}:{warm:0,night:false};
   const currentMinute=hour*60+minute;
   const warmthAround=(eventMinute,before,after)=>{
     let offset=currentMinute-eventMinute;
@@ -876,13 +873,13 @@ function timeOfDayOverlay(sunrise,sunset,timeZone,isDay,mode){
     return offset<0?1+offset/before:1-offset/after;
   };
   const warm=Math.max(warmthAround(sunriseMinute,45,75),warmthAround(sunsetMinute,75,30));
-  if(warm>0)return {warm:0.3*warm,dark:0};
+  if(warm>0)return {warm:0.3*warm,night:false};
   const dawnStart=(sunriseMinute-45+1440)%1440;
   const duskEnd=(sunsetMinute+30)%1440;
   const night=dawnStart<=duskEnd
     ?currentMinute<dawnStart||currentMinute>duskEnd
     :currentMinute<duskEnd||currentMinute>dawnStart;
-  return night?{warm:0,dark:0.58}:{warm:0,dark:0};
+  return {warm:0,night};
 }
 function renderWeatherPhoto(){
   const precipitationMode=$("photoPrecipitationMode").value;
@@ -890,7 +887,13 @@ function renderWeatherPhoto(){
   const lightningMode=$("photoLightningMode").value;
   const dayPhaseMode=$("photoDayPhaseMode").value;
   const cloudinessMode=$("photoCloudinessMode").value;
-  updateAirQualityPhoto();
+  const solarData=weatherPhotoData||{};
+  const timeOverlay=timeOfDayOverlay(solarData.sunrise,solarData.sunset,solarData.timeZone,solarData.isDay,dayPhaseMode);
+  currentPhotoIsNight=timeOverlay.night;
+  updateAirQualityPhoto(currentAirQualityIndex,currentPhotoIsNight);
+  const photo=$("weatherPhoto");
+  photo.classList.toggle("is-warm-time",timeOverlay.warm>0);
+  photo.style.setProperty("--time-warm-opacity",timeOverlay.warm.toFixed(2));
   const airQualityMode=$("photoAirQualityMode").value;
   const simulationActive=airQualityMode!=="auto"||precipitationMode!=="auto"||visibilityMode!=="auto"||lightningMode!=="auto"||dayPhaseMode!=="auto"||cloudinessMode!=="auto";
   $("photoSimulationBadge").hidden=!simulationActive;
@@ -965,12 +968,6 @@ function renderWeatherPhoto(){
   if(lightningMode==="on")overrides.thundery=true;
   else if(lightningMode==="off")overrides.thundery=false;
   updateWeatherPhoto(photoPrecipitation,photoVisibility,intervalMinutes,code,format,photoCloudCover,overrides);
-  const timeOverlay=timeOfDayOverlay(sunrise,sunset,timeZone,isDay,dayPhaseMode);
-  const photo=$("weatherPhoto");
-  photo.classList.toggle("is-warm-time",timeOverlay.warm>0);
-  photo.classList.toggle("is-night",timeOverlay.dark>0);
-  photo.style.setProperty("--time-warm-opacity",timeOverlay.warm.toFixed(2));
-  photo.style.setProperty("--time-dark-opacity",timeOverlay.dark.toFixed(2));
 }
 if(location.protocol==="file:"){
   $("photoSimulationControls").hidden=false;
@@ -1123,16 +1120,81 @@ function drawDailyForecast(daily,format){
 function windDirection(value){
   return Number.isFinite(value)?windDirectionNames[Math.round(((value%360)+360)%360/45)%8]:"—";
 }
-function weatherAdvice(temperature,precipitation,probability,wind,windGust,code){
-  if(hasPrecipitationWeather(code)||(Number.isFinite(precipitation)&&precipitation>0)||(Number.isFinite(probability)&&probability>=40))
-    return "Za sprehod vzemi dežnik ali nepremočljivo jakno.";
-  if(Number.isFinite(temperature)&&temperature<=10)
-    return "Zunaj je sveže; za sprehod priporočam toplo plast oblačil in vetrovko.";
-  if((Number.isFinite(wind)&&wind>=25)||(Number.isFinite(windGust)&&windGust>=40))
-    return "Veter je okrepljen; za sprehod bo prav prišla vetrovka.";
-  if(Number.isFinite(temperature)&&temperature>=28)
-    return "Toplo je; izberi lahka oblačila in vzemi vodo.";
-  return "Razmere so primerne za običajen sprehod.";
+function weatherAdvice({temperature,feels,humidity,precipitation,probability,wind,windGust,code,visibility,uv,aqi,hourly,currentHour}){
+  const apparent=Number.isFinite(feels)?feels:temperature;
+  const strongWind=wind>=50||windGust>=70;
+  const windy=wind>=25||windGust>=40;
+  const storm=value=>[95,96,99].includes(value);
+  const freezingRain=value=>[56,57,66,67].includes(value);
+  const snow=value=>[71,73,75,77,85,86].includes(value);
+  const next=[];
+  for(let i=currentHour+1;currentHour>=0&&i<=currentHour+3;i++){
+    const time=hourly.time?.[i];
+    if(typeof time!=="string")break;
+    next.push({time:time.slice(11,16),code:hourly.weather_code?.[i],probability:hourly.precipitation_probability?.[i],
+      wind:hourly.wind_speed_10m?.[i],temperature:hourly.temperature_2m?.[i],isDay:hourly.is_day?.[i]});
+  }
+  const advice=[];
+  if(storm(code))advice.push(code===95?"Med nevihto ostani v zaprtem prostoru.":"Zaradi nevihte s točo poišči zavetje v stavbi.");
+  if(freezingRain(code))advice.push("Padavine zmrzujejo na tleh; zaradi poledice sprehod raje preloži.");
+  if(strongWind)advice.push("Zaradi močnega vetra se izogibaj drevesom in izpostavljenim potem.");
+  if(visibility<0.1)advice.push("Vidljivost je manjša od 100 m; izogibaj se hoji ob cesti.");
+  if(aqi>80)advice.push("Zrak je zelo onesnažen; omeji čas in napor na prostem.");
+  if(apparent<=-10)advice.push("Zelo mrzlo je; skrajšaj čas zunaj in zaščiti obraz, roke in ušesa.");
+  if(apparent>=35)advice.push("Zaradi hude vročine preloži napor na hladnejši del dneva in pij vodo.");
+  if(storm(code)||freezingRain(code))return advice.slice(0,3).join(" ");
+
+  const danger=next.find(h=>storm(h.code)||freezingRain(h.code)||(!strongWind&&h.wind>=50));
+  if(danger){
+    const risk=storm(danger.code)?"je možna nevihta":freezingRain(danger.code)?"obstaja nevarnost poledice":"je napovedan močan veter";
+    advice.push(`Okoli ${danger.time} ${risk}; sprehod načrtuj za drug termin.`);
+  }
+  const wet=next.find(h=>hasPrecipitationWeather(h.code)||h.probability>=40);
+  if(snow(code)){
+    advice.push(snowfallLevel(code,precipitation)===3
+      ?"Močno sneži; sprehod raje preloži."
+      :"Sneži; obuj nepremočljive čevlje z dobrim oprijemom.");
+  }else if(hasPrecipitationWeather(code)){
+    if(rainfallLevel(code,precipitation)===4)advice.push("Močno dežuje; počakaj, da dež oslabi.");
+    else if(temperature<=1)advice.push("Ob dežju in nizki temperaturi pazi na spolzke poti.");
+    else if(code>=51&&code<=55)advice.push("Rosi; obleci nepremočljivo jakno.");
+    else advice.push(windy?"Zaradi vetra in dežja namesto dežnika izberi nepremočljivo jakno.":"Dežuje; vzemi dežnik ali nepremočljivo jakno.");
+  }else if(precipitation>0){
+    advice.push("Pred kratkim so bile padavine; pazi na spolzke poti.");
+  }else if(probability>=40){
+    advice.push("V tej uri so možne padavine; vzemi nepremočljivo jakno.");
+  }else if(!danger&&wet){
+    advice.push(snow(wet.code)
+      ?`Okoli ${wet.time} lahko začne snežiti; obuj čevlje z dobrim oprijemom.`
+      :`Okoli ${wet.time} so možne padavine; vzemi nepremočljivo jakno.`);
+  }
+  const fog=next.find(h=>[45,48].includes(h.code));
+  if(!Number.isFinite(visibility)||visibility>=0.1){
+    if(visibility<1||[45,48].includes(code))
+      advice.push("Zaradi slabe vidljivosti uporabi odsevnik in izberi pot stran od prometa.");
+    else if(fog)
+      advice.push(`Okoli ${fog.time} je možna megla; ${fog.isDay===0?"za pot v temi vzemi odsevnik":"izberi pot stran od prometa"}.`);
+  }
+  if(aqi>60&&aqi<=80)advice.push("Zaradi slabe kakovosti zraka izberi krajši, manj naporen sprehod.");
+  if(uv>=6)advice.push("UV-sevanje je močno; poišči senco in uporabi zaščito SPF 30 ali več.");
+  if(apparent>-10&&apparent<=0)advice.push("Obleci toplo jakno ter vzemi kapo in rokavice.");
+  else if(apparent>0&&apparent<=5)advice.push("Hladno je; obleci toplo jakno in več plasti oblačil.");
+  else if(apparent>=28&&apparent<35)advice.push(humidity>=65
+    ?"Vroče in soparno je; zmanjšaj napor in vzemi vodo."
+    :"Vroče je; obleci lahka oblačila in vzemi vodo.");
+  if(windy&&!strongWind&&!hasPrecipitationWeather(code))
+    advice.push("Veter je okrepljen; izberi zavetrno pot.");
+  if(!danger){
+    const change=next.find(h=>(!windy&&h.wind>=25)||(Number.isFinite(h.temperature)&&temperature-h.temperature>=5));
+    if(change)advice.push(!windy&&change.wind>=25
+      ?`Okoli ${change.time} se bo veter predvidoma okrepil; vzemi vetrovko.`
+      :`Do ${change.time} se lahko ohladi za vsaj 5 °C; vzemi dodatno plast oblačil.`);
+  }
+  if(uv>=3&&uv<6)advice.push("Na soncu uporabi pokrivalo in sončno kremo.");
+  if(apparent>5&&apparent<=15&&!hasPrecipitationWeather(code)&&!(probability>=40)&&!wet&&!danger)
+    advice.push(apparent<=10?"Sveže je; obleci pulover in jakno.":"Prav bo prišla lahka jakna.");
+  if(advice.length)return advice.slice(0,3).join(" ");
+  return Number.isFinite(apparent)&&Number.isFinite(code)?"Vreme je primerno za običajen sprehod.":"Za vremensko priporočilo ni dovolj podatkov.";
 }
 function hasPrecipitationWeather(code){
   return (code>=51&&code<=67)||(code>=71&&code<=77)||(code>=80&&code<=86)||(code>=95&&code<=99);
@@ -1337,16 +1399,18 @@ function level(v){
   if(v<=20)return 0;if(v<=40)return 1;if(v<=60)return 2;if(v<=80)return 3;if(v<=100)return 4;return 5;
 }
 let currentAirQualityIndex=NaN;
-function updateAirQualityPhoto(aqi=currentAirQualityIndex){
+let currentPhotoIsNight=false;
+function updateAirQualityPhoto(aqi=currentAirQualityIndex,isNight=currentPhotoIsNight){
   const mode=$("photoAirQualityMode").value;
   if(mode==="auto"&&!Number.isFinite(aqi))return;
   const photoLevel=mode==="auto"?level(aqi):Number(mode);
   if(!Number.isInteger(photoLevel)||photoLevel<0||photoLevel>=airQualityPhotos.length)return;
   const image=$("weatherPhoto").querySelector("img");
   const photo=airQualityPhotos[photoLevel];
-  image.alt=photo.alt;
+  const imageUrl=isNight?photo.nightUrl:photo.url;
+  image.alt=isNight?(photo.nightAlt||photo.alt):photo.alt;
   image.style.objectPosition=photo.objectPosition||"50% 50%";
-  if(image.getAttribute("src")!==photo.url)image.src=photo.url;
+  if(image.getAttribute("src")!==imageUrl)image.src=imageUrl;
   const credit=$("photoCredit");
   credit.hidden=!photo.credit;
   if(photo.credit){
@@ -1414,7 +1478,8 @@ async function load(lat,lon,requestId){
   if(requestId!==locationRequestId)return;
   const numeric=value=>typeof value==="number"&&Number.isFinite(value)?value:NaN;
   const format=(value,digits=1)=>Number.isFinite(value)?new Intl.NumberFormat("sl-SI",{maximumFractionDigits:digits}).format(value):"—";
-  const weatherResult=results[1];
+  const [airResult,weatherResult]=results;
+  const aqi=airResult.status==="fulfilled"?numeric(airResult.value.current?.european_aqi):NaN;
   if(weatherResult.status==="fulfilled"){
     const data=weatherResult.value,current=data.current||{},daily=data.daily||{},hourly=data.hourly||{};
     const temperature=numeric(current.temperature_2m),feels=numeric(current.apparent_temperature);
@@ -1483,11 +1548,14 @@ async function load(lat,lon,requestId){
     drawWeatherTimeline(hourly,currentHour,data.timezone);
     drawDailyForecast(daily,format);
     $("weatherTemperature").textContent=format(temperature);
-    $("weatherAdvice").textContent=weatherAdvice(temperature,precipitation,precipitationProbability,wind,windGust,weatherCode);
+    const humidity=numeric(current.relative_humidity_2m);
+    $("weatherAdvice").textContent=weatherAdvice({
+      temperature,feels,humidity,precipitation,probability:precipitationProbability,wind,windGust,
+      code:weatherCode,visibility,uv,aqi,hourly,currentHour
+    });
     $("weatherFeels").textContent=apparentTemperatureAdvice(temperature,feels,format);
     setMetric("temperature",temperature,"temperatureGauge",gauges.temperature,"Temperatura");
     $("temperatureNote").textContent=`Občutena ${format(feels)}° · min ${format(minimum)}° · maks ${format(maximum)}°`;
-    const humidity=numeric(current.relative_humidity_2m);
     setMetric("humidity",humidity,"humidityGauge",gauges.humidity,"Relativna vlažnost",0);
     $("visibility").textContent=Number.isFinite(visibility)?format(visibility,1):"—";
     drawGauge("visibilityGauge",visibility,gauges.visibility,"Vidljivost");
@@ -1532,7 +1600,6 @@ async function load(lat,lon,requestId){
     $("uvStatus").textContent="Ni podatka";
     updateUvAdvice(NaN);
   }
-  const airResult=results[0];
   if(airResult.status==="rejected"){
     $("error").style.display="block";
     $("error").textContent=airResult.reason.message+" Preveri internetno povezavo in poskusi znova.";
@@ -1540,7 +1607,7 @@ async function load(lat,lon,requestId){
     $("refresh").textContent="Ni podatkov · poskusi znova";
     return;
   }
-  const data=airResult.value,c=data.current||{},aqi=numeric(c.european_aqi);
+  const data=airResult.value,c=data.current||{};
   currentAirQualityIndex=aqi;
   $("aqi").textContent=Number.isFinite(aqi)?Math.round(aqi):"—";
   const aqiLevel=Number.isFinite(aqi)?level(aqi):0;
