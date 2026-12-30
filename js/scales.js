@@ -90,9 +90,17 @@ const Scales = {
   temperature: {
     min: -20,
     max: 40,
-    steps: [-20, -10, 0, 10, 20, 30, 40],
+    steps: [-20, -10, 0, 10, 20, 30, 35, 40],
     labels: [-20, 0, 10, 20, 30, 40],
-    colors: ["#5884b3", "#73a9c2", "#75b69b", "#a9bd74", "#e4b45e", "#d77959"],
+    colors: [
+      "light-dark(#2555c4, #81a6ff)",
+      "light-dark(#0873ac, #66c6ff)",
+      "light-dark(#007974, #4ed6cc)",
+      "light-dark(#287739, #8bd785)",
+      "light-dark(#ad5400, #ffb454)",
+      "light-dark(#c43432, #ff8076)",
+      "light-dark(#882eb8, #d79aff)",
+    ],
   },
   wind: {
     min: 0,

@@ -25,6 +25,18 @@
   overflow: hidden;
   pointer-events: none;
 }
+
+/* Ozek rob in mehka senca dajeta fotografiji globino okenske niše. */
+.weather-photo-effects::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 38%),
+    inset 0 4px 24px 3px rgb(0 0 0 / 32%);
+}
+
 .photo-time-of-day-effect {
   position: absolute;
   inset: 0;

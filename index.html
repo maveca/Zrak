@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/photo.css" />
     <link rel="stylesheet" href="css/precipitation.css" />
     <link rel="stylesheet" href="css/cards.css" />
+    <link rel="stylesheet" href="css/index-card.css" />
     <link rel="stylesheet" href="css/astronomy.css" />
     <link rel="stylesheet" href="css/weather.css" />
     <link rel="stylesheet" href="css/calendar.css" />
@@ -21,6 +22,10 @@
     <!-- Predloge morajo biti naložene pred skriptami, ki uporabljajo njihove elemente. -->
     <script defer src="views/photo.js"></script>
     <script defer src="views/photo/simulation.js"></script>
+    <script defer src="views/index-card/temperature.js"></script>
+    <script defer src="views/index-card/precipitation.js"></script>
+    <script defer src="views/index-card/air-quality.js"></script>
+    <script defer src="views/index-card/uv.js"></script>
 
     <script defer src="views/weather.js"></script>
     <script defer src="views/weather/daily-forecast.js"></script>
@@ -48,6 +53,7 @@
     <script defer src="views/calendar.js"></script>
 
     <script defer src="js/shared.js"></script>
+    <script defer src="js/index-card.js"></script>
     <script defer src="js/theme.js"></script>
     <script defer src="js/calendar.js"></script>
     <script defer src="js/api.js"></script>
@@ -94,6 +100,30 @@
 
       <!-- Fotografija in vremenski učinki -->
       <figure class="photo" id="weatherPhoto"></figure>
+
+      <div class="index-cards" role="group" aria-label="Izbira kazalnika">
+        <button
+          type="button"
+          class="index-card"
+          id="temperatureIndexCard"
+          aria-pressed="true"
+        ></button>
+        <button
+          type="button"
+          class="index-card"
+          id="precipitationIndexCard"
+          aria-pressed="false"
+          title="Verjetnost padavin v tej uri"
+        ></button>
+        <button
+          type="button"
+          class="index-card"
+          id="airQualityIndexCard"
+          aria-pressed="false"
+          title="Evropski indeks kakovosti zraka"
+        ></button>
+        <button type="button" class="index-card" id="uvIndexCard" aria-pressed="false"></button>
+      </div>
 
       <!-- Simulacija pri lokalnem odpiranju datoteke -->
       <fieldset class="photo-simulation" id="photoSimulationControls" hidden></fieldset>

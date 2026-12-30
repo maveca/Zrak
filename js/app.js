@@ -73,6 +73,7 @@
     Weather.render(weather, aqi, { ...context, airSavedAt, weatherSavedAt });
   }
 
+  IndexCard.setupSelection();
   Gauges.observeGaugeMarkers();
   $("refresh").addEventListener("click", start);
   window.addEventListener("online", start);

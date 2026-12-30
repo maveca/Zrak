@@ -117,6 +117,12 @@ const Weather = (() => {
     Forecast.drawWeatherTimeline(hourly, currentHour, data.timezone, cached);
     Forecast.drawDailyForecast(daily, cached);
     $("weatherTemperature").textContent = format(temperature);
+    const reading = $("indexTemperature");
+    const scale = Scales.temperature;
+    IndexCard.update("indexTemperature", temperature, cached);
+    reading.style.color = Number.isFinite(temperature)
+      ? scale.colors[bandIndex(temperature, scale.steps)]
+      : "";
     if (cached) {
       $("weatherAdvice").textContent = "Za vremensko priporočilo so potrebni sveži podatki.";
       $("weatherFeels").textContent = "Občutena temperatura ob meritvi: " + format(feels) + " °C";
@@ -162,6 +168,10 @@ const Weather = (() => {
     $("visibilityStatus").textContent =
       visibilityBand >= 0 ? visibilityLevels[visibilityBand] : "Ni podatka";
 
+    IndexCard.update("indexPrecipitation", probability, cached);
+    $("precipitationIndexCard").title = cached
+      ? "Shranjena verjetnost padavin"
+      : "Verjetnost padavin v tej uri";
     $("precipitationLabel").textContent = cached ? "Shranjena verjetnost" : "Možnost v tej uri";
     setMetric(
       "precipitationProbability",
@@ -200,10 +210,10 @@ const Weather = (() => {
       : "Podatki o vetru trenutno niso na voljo.";
     setMetric("cloudCover", cloudCover, "cloudCoverGauge", Scales.cloudCover, "Oblačnost", 0);
 
+    const uvLevel = bandIndex(uv, Scales.uv.steps);
+    IndexCard.update("indexUv", uv, cached, Scales.uv.colors[uvLevel]);
     setMetric("uv", uv, "uvGauge", Scales.uv, "UV-indeks");
-    $("uvStatus").textContent = Number.isFinite(uv)
-      ? uvLevelNames[bandIndex(uv, Scales.uv.steps)]
-      : "Ni podatka";
+    $("uvStatus").textContent = Number.isFinite(uv) ? uvLevelNames[uvLevel] : "Ni podatka";
     if (cached) {
       $("uvAdvice").textContent =
         "Shranjeni UV-indeks. Za priporočilo so potrebni sveži podatki.";

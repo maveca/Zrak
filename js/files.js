@@ -2,7 +2,7 @@
 
 // Ob spremembi predpomnjenih datotek zvišaj različico.
 const CACHE_PREFIX = "zrak-pwa-";
-const CACHE = CACHE_PREFIX + "v112";
+const CACHE = CACHE_PREFIX + "v122";
 
 const FILES = [
   "./",
@@ -15,6 +15,7 @@ const FILES = [
   "./css/photo.css",
   "./css/precipitation.css",
   "./css/cards.css",
+  "./css/index-card.css",
   "./css/astronomy.css",
   "./css/weather.css",
   "./css/calendar.css",
@@ -23,6 +24,10 @@ const FILES = [
   // Predloge HTML
   "./views/photo.js",
   "./views/photo/simulation.js",
+  "./views/index-card/temperature.js",
+  "./views/index-card/precipitation.js",
+  "./views/index-card/air-quality.js",
+  "./views/index-card/uv.js",
 
   "./views/weather.js",
   "./views/weather/daily-forecast.js",
@@ -51,6 +56,7 @@ const FILES = [
 
   // Skripte uporabniškega vmesnika
   "./js/shared.js",
+  "./js/index-card.js",
   "./js/theme.js",
   "./js/calendar.js",
   "./js/api.js",

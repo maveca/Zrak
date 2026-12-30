@@ -1,0 +1,121 @@
+.index-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(5px, 2vw, var(--card-gap));
+  margin-top: var(--card-gap);
+}
+
+.index-card {
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 4px;
+  align-content: start;
+  padding: 10px clamp(4px, 1.6vw, 10px) 9px;
+  font-size: min(8vw, 46px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 9%);
+}
+
+@media (hover: hover) {
+  .index-card:hover {
+    border-color: var(--accent);
+  }
+}
+
+.index-card:active {
+  transform: translateY(1px);
+}
+
+.index-card[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.index-card[aria-pressed="true"] .index-card-title {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.index-card-icon {
+  width: 0.55em;
+  height: 0.79em;
+  transform: translateY(0.05em);
+  color: var(--accent);
+}
+
+.index-card-icon.umbrella,
+.index-card-icon.air-flow,
+.index-card-icon.sun {
+  width: 0.79em;
+}
+
+.index-card-reading {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 3px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  min-height: 1em;
+}
+
+.index-card-reading .compact-reading {
+  font-size: 0.79em;
+}
+
+@media (max-width: 459px) {
+  .index-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .index-card {
+    padding-inline: 12px;
+    font-size: min(13vw, 46px);
+  }
+}
+
+#indexAqi,
+#indexUv {
+  color: var(--index-color, var(--text));
+  color: light-dark(
+    color-mix(in srgb, var(--index-color, var(--text)), black 38%),
+    color-mix(in srgb, var(--index-color, var(--text)), white 10%)
+  );
+}
+
+.index-card-unit {
+  align-self: flex-start;
+  margin-top: 0.55em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+.index-card-title,
+.index-card small {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.index-card-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.index-card small {
+  margin-top: -6px;
+  font-size: 11px;
+  color: var(--muted);
+}
