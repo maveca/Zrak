@@ -1,0 +1,19 @@
+"use strict";
+
+document.getElementById("weatherMetrics").insertAdjacentHTML(
+  "beforeend",
+  /* HTML */ `
+    <div class="metric">
+      <div class="metric-row">
+        <div class="name">Veter</div>
+        <div class="value" id="wind">—</div>
+      </div>
+      <div class="metric-meta">
+        <div class="status" id="windStatus">—</div>
+        <div class="unit">km/h</div>
+      </div>
+      <svg class="instrument" id="windGauge"></svg>
+      <p class="metric-note" id="windNote">Smer — · sunki —</p>
+    </div>
+  `,
+);

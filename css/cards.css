@@ -1,0 +1,153 @@
+.hero {
+  padding: var(--card-gap) 0 0;
+}
+.hero-indicator {
+  padding: var(--card-gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.hero-summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.hero-summary::-webkit-details-marker {
+  display: none;
+}
+.metric-row,
+.metric-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.hero-indicator .metric-row {
+  align-items: flex-end;
+}
+.hero-indicator .metric-meta {
+  align-items: flex-start;
+}
+.hero-indicator .name {
+  font-size: calc(12px + 2pt);
+  color: var(--muted);
+}
+.hero-indicator .value {
+  font-size: clamp(48px, 12vw, 64px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.hero-indicator .status {
+  font-size: calc(11px + 2pt);
+}
+.hero-indicator .unit {
+  font-size: calc(11px + 2pt);
+  color: var(--muted);
+  text-align: right;
+  white-space: normal;
+}
+
+.recommendation-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.recommendation-copy strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+}
+.recommendation-copy span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.expand-icon {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--muted);
+  flex: 0 0 auto;
+}
+.hero-indicator[open] .expand-icon {
+  border-top: 0;
+  border-bottom: 8px solid var(--muted);
+}
+.hero-indicator .grid {
+  margin-top: 14px;
+  padding: 14px 0 0;
+}
+
+.instrument {
+  display: block;
+  width: 100%;
+  height: 49px;
+  margin-top: 12px;
+  overflow: visible;
+}
+.instrument text {
+  fill: var(--muted);
+  font:
+    10px system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+#pressureGauge text {
+  font-size: 9px;
+}
+
+.error {
+  display: none;
+  margin-top: 12px;
+  color: #a33e32;
+  font-size: 13px;
+}
+:root[data-theme="dark"] .error {
+  color: #ffb6a8;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
+  padding: 2px 0 18px;
+}
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px;
+}
+.metric .name {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.metric .value {
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  flex: 0 0 auto;
+}
+.metric .unit {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.metric .status {
+  font-size: 11px;
+  color: var(--accent);
+  min-width: 0;
+}
+.metric-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 7px 0 0;
+}

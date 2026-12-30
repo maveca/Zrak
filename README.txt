@@ -12,6 +12,56 @@
 - Kartica Vreme prikazuje trenutno stanje in urno napoved s temperaturo ter hitrostjo vetra; ob razširitvi pokaže sedemdnevno napoved z ikonami, najvišjo in najnižjo temperaturo ter verjetnostjo padavin. Dež in pršenje sta označena oblakom z eno do tremi kapljicami glede na dnevno količino, sneg pa z eno do tremi snežinkami glede na intenziteto; verjetnost padavin je ločeno označena z marelico. Kartica Padavine izpostavi možnost padavin; ob razširitvi pokaže temperaturo, vlago, vidljivost, zračni tlak, veter in oblačnost. UV-indeks je samostojna kartica pod EAQI s priporočilom glede na vrednost; ob razširitvi prikaže sončne in lunine čase na ločenih 24-urnih časovnicah ter lunino meno in osvetljenost. Podatke o luni pridobiva iz USNO. Koledar prikaže trenutni datum in čas ter ob razširitvi cel mesec z navigacijo.
 - Namestitev na začetni zaslon Androida, ko je aplikacija objavljena na HTTPS naslovu.
 
+## Razporeditev kode
+
+Za lokalni preizkus z dvoklikom odpri index.html. Ob njem ohrani mape views/,
+css/, js/, assets/ in night-assets/. Za prikaz strani ne potrebuješ strežnika
+ali gradnje projekta. Za sveže podatke potrebuješ internetno povezavo.
+Predpomnilnik PWA lahko preizkusiš prek localhosta ali HTTPS.
+
+- index.html določa vrstni red kartic ter vsebuje glavo in nogo strani.
+- views/ vsebuje predloge HTML, css/ pa sloge po delih vmesnika.
+- js/app.js povezuje lokacijo, osveževanje in prikaz meritev.
+- js/places.js določa lokacijo. js/api.js vsebuje omrežne zahtevke in časovno omejitev.
+- js/air-quality.js prikazuje kakovost zraka in priporočila glede na EAQI.
+- js/weather.js, js/forecast.js in js/conditions.js prikazujejo vreme, napoved in ikone.
+- js/advice.js pripravlja vremenska priporočila in opis trenda zračnega tlaka.
+- js/scales.js določa lestvice in barve. js/gauges.js izriše merilnike.
+- js/photo.js izbira fotografijo in simulacijo. js/photo-effects.js prikazuje vremenske učinke.
+- js/astronomy.js prikazuje sonce in luno. js/calendar.js skrbi za koledar in uro.
+- js/theme.js nastavlja temo. js/shared.js vsebuje skupne funkcije.
+
+## Urejanje kartic
+
+Za spremembo vsebine vremenske kartice odpri views/weather.js. Med obrnjenima
+narekovajema je običajen HTML. Pripadajoči slogi so v css/weather.css,
+prikaz meritev pa ureja js/weather.js.
+
+Glavne predloge so v views/, posamezne dele pa najdeš v istoimenskih podmapah.
+
+- views/air-quality/ vsebuje šest kvadratov za onesnaževala, na primer pm25.js.
+- views/precipitation/ vsebuje temperaturo, vlažnost, vidljivost, tlak, veter in oblačnost.
+- views/astronomy/ vsebuje ločeni kartici za sonce in luno.
+- views/weather/daily-forecast.js vsebuje razdelek za sedemdnevno napoved.
+- views/photo/simulation.js vsebuje izbirnike za lokalni preizkus fotografije.
+
+Vrstni red kvadratov določa vrstni red skript v index.html. Najprej naloži
+glavno predlogo, na primer views/precipitation.js, nato predloge iz njene podmape.
+
+Predloge imajo končnico .js, da jih brskalnik lahko naloži tudi prek file://.
+V index.html jih ohrani pred skriptami iz js/. Atribut defer zagotovi, da se
+izvedejo po razčlenitvi HTML-ja in v zapisanem vrstnem redu. Predloge vsebujejo
+samo statično vsebino. Podatke iz API-jev vstavljaj s textContent.
+
+## Posodobitev predpomnilnika
+
+Datoteka sw.js v korenu naloži js/files.js in js/events.js. Tako service worker
+pokriva tudi index.html in mape zunaj js/. Brskalnik ti skripti naloži sam.
+
+1. Ob dodajanju ali odstranjevanju virov uskladi poti v index.html in js/files.js.
+2. Ob spremembi predpomnjenih datotek zvišaj različico CACHE v js/files.js.
+3. Obnašanje pri namestitvi, aktivaciji in branju iz predpomnilnika spremeni v js/events.js.
+
 ## Kako jo najlažje odpreš in namestiš
 1. Vsebino ZIP-a razširi.
 2. Datoteke objavi na statičnem gostovanju, ki podpira HTTPS (npr. GitHub Pages).

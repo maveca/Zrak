@@ -1,0 +1,19 @@
+"use strict";
+
+document.getElementById("weatherMetrics").insertAdjacentHTML(
+  "beforeend",
+  /* HTML */ `
+    <div class="metric">
+      <div class="metric-row">
+        <div class="name">Zračni tlak</div>
+        <div class="value" id="pressure">—</div>
+      </div>
+      <div class="metric-meta">
+        <div class="status" id="pressureStatus">—</div>
+        <div class="unit">hPa</div>
+      </div>
+      <svg class="instrument" id="pressureGauge"></svg>
+      <p class="metric-note" id="pressureNote">Pridobivam trend zračnega tlaka …</p>
+    </div>
+  `,
+);

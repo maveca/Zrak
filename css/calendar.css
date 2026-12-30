@@ -1,0 +1,93 @@
+.calendar-indicator {
+  margin-top: var(--card-gap);
+}
+.calendar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.calendar-copy {
+  min-width: 0;
+}
+.calendar-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.calendar-value-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.calendar-time {
+  white-space: nowrap;
+}
+.calendar-indicator[open] .calendar-month {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.calendar-month-header {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.calendar-month-title {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 650;
+}
+.calendar-nav {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+.calendar-nav:hover {
+  background: var(--soft);
+}
+
+.calendar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+.calendar-grid th {
+  height: 30px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.calendar-grid td {
+  height: 36px;
+  padding: 2px;
+}
+.calendar-grid td time {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: auto;
+  border-radius: 50%;
+  font-size: 13px;
+}
+.calendar-grid td time.is-today {
+  background: var(--accent);
+  color: var(--panel);
+  font-weight: 700;
+}

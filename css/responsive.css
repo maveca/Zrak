@@ -1,0 +1,28 @@
+@media (max-width: 480px) {
+  .grid,
+  .weather-grid {
+    grid-template-columns: 1fr;
+  }
+
+  header {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .brand-refresh {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .header-tools {
+    margin-left: auto;
+  }
+
+  .photo-simulation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 390px) {
+  main {
+    padding-inline: var(--card-gap);
+  }
+}
