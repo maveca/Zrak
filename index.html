@@ -1461,10 +1461,17 @@ let locationRequestId=0;
 let displayedLocation=null;
 observeGaugeMarkers();
 const numeric=value=>Number.isFinite(value)?value:NaN;
+const REQUEST_TIMEOUT_MS=10_000;
 async function requestJson(url){
-  const response=await fetch(url);
-  if(!response.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+response.status+").");
-  return response.json();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
+  try{
+    const response=await fetch(url,{signal:controller.signal});
+    if(!response.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+response.status+").");
+    return await response.json();
+  }finally{
+    clearTimeout(timer);
+  }
 }
 async function load(lat,lon,requestId){
   const context={lat,lon,requestId};
@@ -1496,11 +1503,15 @@ async function load(lat,lon,requestId){
   renderMeasurements(air||{},weather||{},context);
   if(!weather?.current){
     $("weatherError").style.display="block";
-    $("weatherError").textContent="Vremenskih podatkov trenutno ni mogoče pridobiti.";
+    $("weatherError").textContent=weatherResult.reason?.name==="AbortError"
+      ?"Pridobivanje vremenskih podatkov je trajalo predolgo. Poskusi znova."
+      :"Vremenskih podatkov trenutno ni mogoče pridobiti.";
   }
   if(!air){
     $("error").style.display="block";
-    $("error").textContent="Podatkov o kakovosti zraka trenutno ni mogoče pridobiti.";
+    $("error").textContent=airResult.reason?.name==="AbortError"
+      ?"Pridobivanje podatkov o kakovosti zraka je trajalo predolgo. Poskusi znova."
+      :"Podatkov o kakovosti zraka trenutno ni mogoče pridobiti.";
     $("aqiDesc").textContent="Podatkov ni bilo mogoče pridobiti.";
     $("refresh").textContent="Poskusi znova";
   }
@@ -1641,9 +1652,7 @@ function renderAirQuality(c,aqi){
 }
 async function reverseGeocode(lat,lon){
   const params=new URLSearchParams({latitude:lat,longitude:lon,localityLanguage:"sl"});
-  const response=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?"+params.toString());
-  if(!response.ok)throw new Error("Strežnik za določanje kraja je vrnil napako ("+response.status+").");
-  const data=await response.json();
+  const data=await requestJson("https://api.bigdatacloud.net/data/reverse-geocode-client?"+params.toString());
   return [data.city,data.locality,data.principalSubdivision,data.countryName]
     .find(place=>typeof place==="string"&&place.trim())||null;
 }
