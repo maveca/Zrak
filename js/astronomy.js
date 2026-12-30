@@ -209,7 +209,21 @@ const Astronomy = (() => {
   }
 
   function render({ sunrise, sunset, localDate, utcOffsetSeconds, timeZone }, context) {
+    const cached = Boolean(context.weatherSavedAt);
+    $("uvCard").classList.toggle("saved-sky", cached);
+    $("sunPositionTitle").textContent = cached ? "Položaj sonca · shranjeno" : "Položaj sonca";
+    $("moonPositionTitle").textContent = cached ? "Položaj lune · shranjeno" : "Položaj lune";
     drawSunTimeline(sunrise, sunset, timeZone);
+    if (cached) {
+      const lunar = Offline.readMoon(context, localDate);
+      if (Array.isArray(lunar?.moondata)) {
+        renderMoon(lunar, timeZone);
+      } else {
+        drawMoonTimeline(null, null, timeZone, "Lunini časi niso shranjeni.");
+        drawMoonPhase(null, null, "Faza lune ni shranjena.");
+      }
+      return;
+    }
     drawMoonTimeline(null, null, timeZone, "Pridobivam lunine čase …");
     drawMoonPhase(null, null, "Pridobivam fazo lune …");
     if (localDate && Number.isFinite(utcOffsetSeconds)) {
@@ -222,27 +236,8 @@ const Astronomy = (() => {
           if (response?.error || !lunar || !Array.isArray(lunar.moondata)) {
             throw new Error(response?.error || "USNO ni vrnil luninih časov.");
           }
-          drawMoonPhase(lunar.curphase, lunar.fracillum);
-          const eventTime = (phen) => {
-            const time = lunar.moondata.find((event) => event?.phen === phen)?.time;
-            return typeof time === "string" && Number.isFinite(minuteOfDay(time)) ? time : null;
-          };
-          const moonrise = eventTime("Rise");
-          const moonset = eventTime("Set");
-          const missingTimes = [];
-          if (!moonrise) {
-            missingTimes.push("vzhod");
-          }
-          if (!moonset) {
-            missingTimes.push("zahod");
-          }
-          const moonMessage =
-            missingTimes.length === 2
-              ? "Lunin vzhod in zahod za ta dan nista na voljo."
-              : missingTimes.length === 1
-                ? `Lunin ${missingTimes[0]} za ta dan ni na voljo.`
-                : "";
-          drawMoonTimeline(moonrise, moonset, timeZone, moonMessage);
+          renderMoon(lunar, timeZone);
+          Offline.saveMoon(context, localDate, lunar);
         })
         .catch((error) => {
           if (!context.isCurrent()) {
@@ -256,6 +251,23 @@ const Astronomy = (() => {
       drawMoonTimeline(null, null, timeZone, "Lunini časi za to lokacijo niso na voljo.");
       drawMoonPhase(null, null, "Faza lune za to lokacijo ni na voljo.");
     }
+  }
+
+  function renderMoon(lunar, timeZone) {
+    drawMoonPhase(lunar.curphase, lunar.fracillum);
+    const eventTime = (phen) => {
+      const time = lunar.moondata.find((event) => event?.phen === phen)?.time;
+      return typeof time === "string" && Number.isFinite(minuteOfDay(time)) ? time : null;
+    };
+    const moonrise = eventTime("Rise");
+    const moonset = eventTime("Set");
+    let message = "";
+    if (!moonrise && !moonset) {
+      message = "Lunin vzhod in zahod za ta dan nista na voljo.";
+    } else if (!moonrise || !moonset) {
+      message = `Lunin ${moonrise ? "zahod" : "vzhod"} za ta dan ni na voljo.`;
+    }
+    drawMoonTimeline(moonrise, moonset, timeZone, message);
   }
 
   return { minuteOfDay, render, updateSunTimeline };

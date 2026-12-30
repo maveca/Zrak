@@ -5,6 +5,27 @@ const Places = (() => {
 
   const fallback = { lat: 46.0569, lon: 14.5058, name: "Ljubljana" };
 
+  function savedLocation() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("airLocation"));
+      if (Number.isFinite(saved?.lat) && Number.isFinite(saved?.lon)) {
+        return saved;
+      }
+    } catch {}
+    return fallback;
+  }
+
+  function savedName({ lat, lon }) {
+    const saved = savedLocation();
+    if (lat === saved.lat && lon === saved.lon && saved.place) {
+      return saved.place;
+    }
+    if (lat === fallback.lat && lon === fallback.lon) {
+      return fallback.name;
+    }
+    return "Zadnja lokacija";
+  }
+
   async function showPlace(lat, lon, isCurrent) {
     try {
       const place = await Api.reverseGeocode(lat, lon);
@@ -22,19 +43,14 @@ const Places = (() => {
       if (!isCurrent()) {
         return;
       }
-      $("location").textContent = "Kraja ni mogoče določiti";
+      $("location").textContent = savedName({ lat, lon });
       console.error("Imena trenutne lokacije ni bilo mogoče pridobiti.", error);
     }
   }
 
   function locate({ isCurrent, hasLocation, onLocation }) {
-    let saved = null;
-    try {
-      saved = JSON.parse(localStorage.getItem("airLocation") || "null");
-    } catch {}
-    const loc = saved || fallback;
-    const savedPlace =
-      loc.place && loc.place !== "Tvoja lokacija" ? loc.place : loc.name || fallback.name;
+    const loc = savedLocation();
+    const savedPlace = savedName(loc);
     if (!hasLocation) {
       $("location").textContent = savedPlace;
     }
@@ -65,5 +81,5 @@ const Places = (() => {
     );
   }
 
-  return { locate };
+  return { locate, savedLocation, savedName };
 })();

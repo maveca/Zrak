@@ -6,7 +6,7 @@ document.getElementById("weatherCard").insertAdjacentHTML(
     <section class="daily-forecast-details">
       <div class="weather-forecast-heading">
         <div class="name">Napoved</div>
-        <div class="status">Za naslednjih 7 dni</div>
+        <div class="status" id="forecastLabel">Za naslednjih 7 dni</div>
       </div>
       <section
         class="daily-forecast"

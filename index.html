@@ -51,6 +51,7 @@
     <script defer src="js/theme.js"></script>
     <script defer src="js/calendar.js"></script>
     <script defer src="js/api.js"></script>
+    <script defer src="js/offline.js"></script>
     <script defer src="js/scales.js"></script>
     <script defer src="js/gauges.js"></script>
     <script defer src="js/conditions.js"></script>
@@ -84,6 +85,12 @@
           </select>
         </div>
       </header>
+
+      <aside class="data-notice" id="dataNotice" role="status" hidden>
+        <strong id="dataNoticeTitle"></strong>
+        <div id="savedAir"></div>
+        <div id="savedWeather"></div>
+      </aside>
 
       <!-- Fotografija in vremenski učinki -->
       <figure class="photo" id="weatherPhoto"></figure>

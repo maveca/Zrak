@@ -2,7 +2,7 @@
 
 // Ob spremembi predpomnjenih datotek zvišaj različico.
 const CACHE_PREFIX = "zrak-pwa-";
-const CACHE = CACHE_PREFIX + "v111";
+const CACHE = CACHE_PREFIX + "v112";
 
 const FILES = [
   "./",
@@ -54,6 +54,7 @@ const FILES = [
   "./js/theme.js",
   "./js/calendar.js",
   "./js/api.js",
+  "./js/offline.js",
   "./js/scales.js",
   "./js/gauges.js",
   "./js/conditions.js",

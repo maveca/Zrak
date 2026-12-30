@@ -6,11 +6,33 @@
 - Poskus uporabe trenutne lokacije; če dovoljenje ni dano, uporabi shranjeno lokacijo ali Ljubljano.
 - Ime kraja trenutne GPS-lokacije prikaže s povratnim geokodiranjem prek BigDataCloud.
 - Samodejno osveževanje na 30 minut.
+- Prikaz zadnjih shranjenih podatkov brez povezave in samodejna osvežitev ob vrnitvi povezave.
 - Priporočilo za sprehod združuje do tri nasvete glede na občuteno temperaturo, vlago, veter in sunke, vrsto in jakost padavin, vidljivost, UV-indeks in kakovost zraka. Upošteva tudi napoved za naslednje tri ure po lokalnem času kraja. Gre za samodejna pravila, ne za uradna opozorila.
 - Izbira svetle, temne ali sistemske barvne teme.
 - Glavna fotografija se glede na šest razredov EAQI spreminja od Bleda prek slovenske vasice, Ljubljanskega gradu s Kongresnega trga in avtoceste z gnečo do mesta v zmerni meglici ter industrijskega obrata z več dimnimi izpusti. Pri fotografijah, ki zahtevajo navedbo vira, sta avtor in licenca navedena v nogi aplikacije. Čez fotografije so vremenski sloji za padavine (rosenje kot pikice, tri stopnje dežja in snega ter toča), vidljivost/meglo, pokritost oblakov, tri zaporedne bliske ob nevihti ter toplo svetlobo ob zori in mraku; ponoči pa se uporabljajo ločene nočne različice vseh šestih fotografij brez dodatne zatemnitve. V lokalnem načinu za razvijalce (file://) je mogoče fotografije in sloje simulirati z izbirniki pod fotografijo; kartice s podatki pri tem ostanejo nespremenjene.
 - Kartica Vreme prikazuje trenutno stanje in urno napoved s temperaturo ter hitrostjo vetra; ob razširitvi pokaže sedemdnevno napoved z ikonami, najvišjo in najnižjo temperaturo ter verjetnostjo padavin. Dež in pršenje sta označena oblakom z eno do tremi kapljicami glede na dnevno količino, sneg pa z eno do tremi snežinkami glede na intenziteto; verjetnost padavin je ločeno označena z marelico. Kartica Padavine izpostavi možnost padavin; ob razširitvi pokaže temperaturo, vlago, vidljivost, zračni tlak, veter in oblačnost. UV-indeks je samostojna kartica pod EAQI s priporočilom glede na vrednost; ob razširitvi prikaže sončne in lunine čase na ločenih 24-urnih časovnicah ter lunino meno in osvetljenost. Podatke o luni pridobiva iz USNO. Koledar prikaže trenutni datum in čas ter ob razširitvi cel mesec z navigacijo.
 - Namestitev na začetni zaslon Androida, ko je aplikacija objavljena na HTTPS naslovu.
+
+## Delovanje brez povezave
+
+Ob prvi uporabi s povezavo počakaj, da se prikažejo meritve. Za odpiranje
+nameščene PWA brez povezave se mora najprej zaključiti namestitev service workerja.
+Lokalni index.html lahko še vedno odpreš neposredno iz iste mape.
+
+Brskalnik v localStorage pod ključem zrak.measurements.v1 hrani zadnje uspešne
+podatke za eno lokacijo, njene koordinate in čase shranjevanja. Zrak in vreme
+se posodabljata ločeno. Če kateri od virov ni dosegljiv, aplikacija uporabi
+shranjene podatke le ob ujemanju koordinat. Lunine podatke uporabi le za isti datum.
+Če shranjevanje ni dovoljeno, ostane kopija na voljo samo do zaprtja ali ponovnega
+nalaganja strani.
+
+Opozorilo nad fotografijo pove, kateri podatki so shranjeni. Čas meritve je
+naveden po lokalnem času kraja, čas shranjevanja po uri naprave. Podatki nimajo
+samodejnega roka brisanja. Shranjene napovedi imajo datume, priporočila na
+podlagi starih podatkov pa se ne prikazujejo.
+
+Za preizkus izklopi povezavo, še enkrat odpri aplikacijo in preveri opozorilo
+ter shranjene vrednosti. Ob ponovni povezavi se aplikacija sama poskusi osvežiti.
 
 ## Razporeditev kode
 
@@ -22,6 +44,7 @@ Predpomnilnik PWA lahko preizkusiš prek localhosta ali HTTPS.
 - index.html določa vrstni red kartic ter vsebuje glavo in nogo strani.
 - views/ vsebuje predloge HTML, css/ pa sloge po delih vmesnika.
 - js/app.js povezuje lokacijo, osveževanje in prikaz meritev.
+- js/offline.js hrani zadnje podatke, preverja ujemanje lokacije in prikazuje opozorilo.
 - js/places.js določa lokacijo. js/api.js vsebuje omrežne zahtevke in časovno omejitev.
 - js/air-quality.js prikazuje kakovost zraka in priporočila glede na EAQI.
 - js/weather.js, js/forecast.js in js/conditions.js prikazujejo vreme, napoved in ikone.

@@ -4,7 +4,7 @@ document.getElementById("weatherCard").innerHTML = /* HTML */ `
   <summary class="hero-summary">
     <div class="weather-summary-main">
       <div class="weather-heading-row">
-        <div class="weather-title">Vreme - trenutno stanje</div>
+        <div class="weather-title" id="weatherTitle">Vreme - trenutno stanje</div>
         <div class="weather-temperature" id="weatherTemperature">—</div>
         <div class="weather-description" id="weatherCondition">Pridobivam podatke …</div>
         <div class="weather-unit">°C</div>

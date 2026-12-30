@@ -107,21 +107,28 @@ const Weather = (() => {
     };
   }
 
-  function renderSummary(data, conditions, aqi) {
+  function renderSummary(data, conditions, aqi, cached) {
     const { hourly, daily, currentHour, temperature, feels, code, isDay } = conditions;
+    $("weatherTitle").textContent = cached ? "Vreme · shranjeno" : "Vreme - trenutno stanje";
+    $("forecastLabel").textContent = cached ? "Shranjena napoved" : "Za naslednjih 7 dni";
     $("weatherCondition").textContent = data.current
       ? Conditions.weatherPresentation(code, isDay).description
       : "Vreme ni na voljo";
-    Forecast.drawWeatherTimeline(hourly, currentHour, data.timezone);
-    Forecast.drawDailyForecast(daily);
+    Forecast.drawWeatherTimeline(hourly, currentHour, data.timezone, cached);
+    Forecast.drawDailyForecast(daily, cached);
     $("weatherTemperature").textContent = format(temperature);
+    if (cached) {
+      $("weatherAdvice").textContent = "Za vremensko priporočilo so potrebni sveži podatki.";
+      $("weatherFeels").textContent = "Občutena temperatura ob meritvi: " + format(feels) + " °C";
+      return;
+    }
     $("weatherAdvice").textContent = data.current
       ? Advice.weatherAdvice({ ...conditions, aqi })
       : "Vremensko priporočilo trenutno ni na voljo.";
     $("weatherFeels").textContent = Advice.apparentTemperatureAdvice(temperature, feels);
   }
 
-  function renderMetrics(data, conditions) {
+  function renderMetrics(data, conditions, cached) {
     const current = data.current || {};
     const {
       hourly,
@@ -155,6 +162,7 @@ const Weather = (() => {
     $("visibilityStatus").textContent =
       visibilityBand >= 0 ? visibilityLevels[visibilityBand] : "Ni podatka";
 
+    $("precipitationLabel").textContent = cached ? "Shranjena verjetnost" : "Možnost v tej uri";
     setMetric(
       "precipitationProbability",
       probability,
@@ -163,9 +171,11 @@ const Weather = (() => {
       "Možnost padavin",
       0,
     );
-    const intervalDescription = Number.isFinite(intervalMinutes)
-      ? `zadnjih ${format(intervalMinutes, 0)} min`
-      : "zadnjem intervalu";
+    const intervalDescription = cached
+      ? "času meritve"
+      : Number.isFinite(intervalMinutes)
+        ? `zadnjih ${format(intervalMinutes, 0)} min`
+        : "zadnjem intervalu";
     $("precipitationNote").textContent = Number.isFinite(precipitation)
       ? `Količina v ${intervalDescription}: ${format(precipitation, 2)} mm`
       : "Količina padavin trenutno ni na voljo.";
@@ -177,7 +187,9 @@ const Weather = (() => {
     setMetric("pressure", pressure, "pressureGauge", Scales.pressure, "Zračni tlak", 0);
     $("pressureStatus").textContent =
       pressureBand >= 0 ? pressureLevels[pressureBand] : "Ni podatka";
-    $("pressureNote").textContent = Advice.pressureForecastNote(hourly, currentHour);
+    $("pressureNote").textContent = cached
+      ? "Shranjeni zračni tlak."
+      : Advice.pressureForecastNote(hourly, currentHour);
 
     setMetric("wind", wind, "windGauge", Scales.wind, "Veter");
     $("windStatus").textContent = Number.isFinite(wind)
@@ -192,15 +204,25 @@ const Weather = (() => {
     $("uvStatus").textContent = Number.isFinite(uv)
       ? uvLevelNames[bandIndex(uv, Scales.uv.steps)]
       : "Ni podatka";
-    updateUvAdvice(uv);
+    if (cached) {
+      $("uvAdvice").textContent =
+        "Shranjeni UV-indeks. Za priporočilo so potrebni sveži podatki.";
+    } else {
+      updateUvAdvice(uv);
+    }
   }
 
   function render(data, aqi, context) {
     const conditions = readConditions(data);
+    const cached = Boolean(context.weatherSavedAt);
     Astronomy.render(conditions.sky, context);
+    if (cached) {
+      // Fotografija naj ohrani del dneva ob meritvi.
+      conditions.photo.sunrise = conditions.photo.sunset = null;
+    }
     Photo.setData(aqi, conditions.photo);
-    renderSummary(data, conditions, aqi);
-    renderMetrics(data, conditions);
+    renderSummary(data, conditions, context.airSavedAt ? NaN : aqi, cached);
+    renderMetrics(data, conditions, cached);
   }
 
   return { render };

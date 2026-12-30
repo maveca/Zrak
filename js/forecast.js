@@ -33,7 +33,7 @@ const Forecast = (() => {
     marker.style.left = `${((elapsedHours + 0.5) / 7) * 100}%`;
   }
 
-  function drawWeatherTimeline(hourly, startIndex, timeZone) {
+  function drawWeatherTimeline(hourly, startIndex, timeZone, cached) {
     const timeline = $("weatherTimeline");
     timeline.replaceChildren();
     timeline.classList.remove("has-hours");
@@ -45,7 +45,7 @@ const Forecast = (() => {
     const formatHourly = (value) => format(value, 0);
     const startTime = times[startIndex];
     weatherTimelineClock =
-      typeof startTime === "string"
+      !cached && typeof startTime === "string"
         ? {
             startHour: Number(startTime.slice(11, 13)),
             timeZone: typeof timeZone === "string" ? timeZone : "",
@@ -111,7 +111,7 @@ const Forecast = (() => {
     }
   }
 
-  function drawDailyForecast(daily) {
+  function drawDailyForecast(daily, cached) {
     const forecast = $("dailyForecast");
     forecast.replaceChildren();
     const dates = Array.isArray(daily.time) ? daily.time.slice(0, 7) : [];
@@ -142,8 +142,9 @@ const Forecast = (() => {
         typeof probabilityValue === "number" && Number.isFinite(probabilityValue)
           ? `${format(probabilityValue, 0)}%`
           : "—";
-      const dayName =
-        index === 0
+      const dayName = cached
+        ? `${Number(date.slice(8, 10))}. ${Number(date.slice(5, 7))}.`
+        : index === 0
           ? "Danes"
           : new Intl.DateTimeFormat("sl-SI", { weekday: "short", timeZone: "UTC" }).format(
               new Date(`${date}T12:00:00Z`),

@@ -7,7 +7,9 @@ document.getElementById("precipitationCard").innerHTML = /* HTML */ `
       <div class="value" id="precipitationProbability">—</div>
     </div>
     <div class="precipitation-meta-row">
-      <div class="metric-meta"><div class="status">Možnost v tej uri</div></div>
+      <div class="metric-meta">
+        <div class="status" id="precipitationLabel">Možnost v tej uri</div>
+      </div>
       <div class="unit">%</div>
     </div>
     <svg class="instrument" id="precipitationGauge"></svg>

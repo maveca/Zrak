@@ -11,6 +11,13 @@
     const requestId = ++locationRequestId;
     const isCurrent = () => requestId === locationRequestId;
 
+    if (!navigator.onLine) {
+      const location = displayedLocation || Offline.lastLocation() || Places.savedLocation();
+      $("location").textContent = Places.savedName(location);
+      load({ ...location, isCurrent });
+      return;
+    }
+
     Places.locate({
       hasLocation: Boolean(displayedLocation),
       isCurrent,
@@ -21,51 +28,55 @@
   async function load(context) {
     const { lat, lon } = context;
     if (displayedLocation && (lat !== displayedLocation.lat || lon !== displayedLocation.lon)) {
-      renderMeasurements({}, {}, context);
-      displayedLocation = null;
+      renderMeasurements({}, context);
+      $("dataNotice").hidden = true;
     }
+    displayedLocation = { lat, lon };
 
     $("error").style.display = "none";
     $("weatherError").style.display = "none";
     $("aqiDesc").textContent = "Posodabljam podatke …";
     $("refresh").textContent = "Pridobivam podatke …";
 
-    const [airResult, weatherResult] = await Api.fetchMeasurements(lat, lon);
+    const [airResult, weatherResult] = navigator.onLine
+      ? await Api.fetchMeasurements(lat, lon)
+      : [{}, {}];
     if (!context.isCurrent()) {
       return;
     }
 
-    const air = airResult.value?.current;
-    const weather = weatherResult.value;
-    displayedLocation = { lat, lon };
-    renderMeasurements(air || {}, weather || {}, context);
+    const readings = Offline.resolve(context, airResult.value?.current, weatherResult.value);
+    renderMeasurements(readings, context);
+    Offline.showStatus(readings);
 
-    if (!weather?.current) {
+    if (!readings.weather) {
       $("weatherError").style.display = "block";
       $("weatherError").textContent =
         weatherResult.reason?.name === "AbortError"
           ? "Pridobivanje vremenskih podatkov je trajalo predolgo. Poskusi znova."
           : "Vremenskih podatkov trenutno ni mogoče pridobiti.";
     }
-    if (!air) {
+    if (!readings.air) {
       $("error").style.display = "block";
       $("error").textContent =
         airResult.reason?.name === "AbortError"
           ? "Pridobivanje podatkov o kakovosti zraka je trajalo predolgo. Poskusi znova."
           : "Podatkov o kakovosti zraka trenutno ni mogoče pridobiti.";
       $("aqiDesc").textContent = "Podatkov ni bilo mogoče pridobiti.";
-      $("refresh").textContent = "Poskusi znova";
     }
   }
 
-  function renderMeasurements(air, weather, context) {
-    const currentAirQualityIndex = numeric(air.european_aqi);
-    AirQuality.render(air, currentAirQualityIndex);
-    Weather.render(weather, currentAirQualityIndex, context);
+  function renderMeasurements(readings, context) {
+    const { air = {}, weather = {}, airSavedAt, weatherSavedAt } = readings;
+    const aqi = numeric(air.european_aqi);
+    AirQuality.render(air, aqi, airSavedAt);
+    Weather.render(weather, aqi, { ...context, airSavedAt, weatherSavedAt });
   }
 
   Gauges.observeGaugeMarkers();
   $("refresh").addEventListener("click", start);
+  window.addEventListener("online", start);
+  window.addEventListener("offline", start);
 
   start();
   setInterval(start, 30 * 60_000);

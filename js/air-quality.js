@@ -56,14 +56,19 @@ const AirQuality = (() => {
     }
   }
 
-  function render(current, aqi) {
+  function render(current, aqi, savedAt) {
     $("aqi").textContent = Number.isFinite(aqi) ? Math.round(aqi) : "—";
     const aqiLevel = Number.isFinite(aqi) ? level(aqi) : 0;
     $("grade").textContent = Number.isFinite(aqi) ? names[aqiLevel] : "Ni podatka";
     $("grade").style.color = Number.isFinite(aqi) ? colors[aqiLevel] : "var(--muted)";
     drawGauge("aqiGauge", aqi, Scales.aqi, "Evropski indeks kakovosti zraka");
-    $("aqiDesc").textContent = "Indeks";
-    updateAdvice(aqi);
+    $("aqiDesc").textContent = savedAt ? "Shranjeni indeks" : "Indeks";
+    if (savedAt) {
+      $("walkTitle").textContent = "Shranjeni podatki o zraku";
+      $("walkText").textContent = "Za priporočilo za sprehod so potrebni sveži podatki.";
+    } else {
+      updateAdvice(aqi);
+    }
     const metrics = [
       ["pm25", current.pm2_5, "PM2,5"],
       ["pm10", current.pm10, "PM10"],
@@ -90,14 +95,6 @@ const AirQuality = (() => {
         }
       }
     }
-    const dataTime =
-      typeof current.time === "string"
-        ? current.time.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
-        : null;
-    const formattedDataTime = dataTime
-      ? `${Number(dataTime[3])}. ${Number(dataTime[2])}. ${dataTime[1]}, ${dataTime[4]}:${dataTime[5]}`
-      : "čas podatka ni na voljo";
-    $("refresh").textContent = "Osveženo: " + formattedDataTime;
   }
 
   return { level, render };

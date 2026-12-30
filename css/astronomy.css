@@ -1,3 +1,9 @@
+.saved-sky .sun-timeline-heading,
+.saved-sky #sunTimelineMarker,
+.saved-sky #moonNowMarker {
+  display: none;
+}
+
 .uv-indicator {
   margin-top: var(--card-gap);
 }
