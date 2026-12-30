@@ -22,8 +22,9 @@
     .header-tools{display:flex;align-items:center;gap:8px;min-width:0}
     .theme-choice{max-width:100px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);padding:7px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
     button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-    .photo{position:relative;height:clamp(210px,58vw,310px);margin:0;overflow:hidden;border-radius:var(--radius);background:#8b9b8a}
+    .photo{position:relative;height:clamp(210px,58vw,310px);margin:0;overflow:hidden;border-radius:var(--radius);background:var(--soft)}
     .photo img{position:relative;z-index:0;display:block;width:100%;height:100%;object-fit:cover}
+    .photo img[hidden],.photo img[hidden] + .weather-photo-effects{display:none}
     .weather-photo-effects{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
     .photo-time-of-day-effect{position:absolute;inset:0;background:#ff8436;opacity:0;transition:opacity 1s,background-color 1s}
     .photo.is-warm-time .photo-time-of-day-effect{opacity:var(--time-warm-opacity,.3)}
@@ -217,7 +218,7 @@
   </header>
 
   <figure class="photo" id="weatherPhoto">
-    <img src="./assets/mountain-lake.jpg" alt="Naravna gorska pokrajina z jezerom" fetchpriority="high">
+    <img hidden alt="" fetchpriority="high">
     <div class="weather-photo-effects" aria-hidden="true">
       <div class="photo-cloud-effect" id="photoCloudEffect">
         <span class="photo-cloud-puff" style="--cloud-left:0%;--cloud-top:0%"></span>
@@ -1402,10 +1403,16 @@ let currentAirQualityIndex=NaN;
 let currentPhotoIsNight=false;
 function updateAirQualityPhoto(aqi=currentAirQualityIndex,isNight=currentPhotoIsNight){
   const mode=$("photoAirQualityMode").value;
-  if(mode==="auto"&&!Number.isFinite(aqi))return;
+  const image=$("weatherPhoto").querySelector("img");
+  image.hidden=mode==="auto"&&!Number.isFinite(aqi);
+  if(image.hidden){
+    image.removeAttribute("src");
+    image.alt="";
+    $("photoCredit").hidden=true;
+    return;
+  }
   const photoLevel=mode==="auto"?level(aqi):Number(mode);
   if(!Number.isInteger(photoLevel)||photoLevel<0||photoLevel>=airQualityPhotos.length)return;
-  const image=$("weatherPhoto").querySelector("img");
   const photo=airQualityPhotos[photoLevel];
   const imageUrl=isNight?photo.nightUrl:photo.url;
   image.alt=isNight?(photo.nightAlt||photo.alt):photo.alt;
@@ -1451,8 +1458,20 @@ function updateAdvice(aqi){
   else {$("walkTitle").textContent="Raje omeji dejavnosti na prostem";$("walkText").textContent="Zlasti občutljive osebe naj se izogibajo daljšemu naporu zunaj.";}
 }
 let locationRequestId=0;
+let displayedLocation=null;
 observeGaugeMarkers();
+const numeric=value=>Number.isFinite(value)?value:NaN;
+async function requestJson(url){
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+response.status+").");
+  return response.json();
+}
 async function load(lat,lon,requestId){
+  const context={lat,lon,requestId};
+  if(displayedLocation&&(lat!==displayedLocation.lat||lon!==displayedLocation.lon)){
+    renderMeasurements({}, {}, context);
+    displayedLocation=null;
+  }
   $("error").style.display="none";$("weatherError").style.display="none";$("aqiDesc").textContent="Posodabljam podatke …";$("refresh").textContent="Pridobivam podatke …";
   const airParams = new URLSearchParams({
     latitude:lat, longitude:lon,
@@ -1466,154 +1485,134 @@ async function load(lat,lon,requestId){
     daily:"weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max,sunrise,sunset",
     temperature_unit:"celsius",wind_speed_unit:"kmh",timezone:"auto"
   });
-  const request=async url=>{
-    const response=await fetch(url);
-    if(!response.ok)throw new Error("Strežnik trenutno ne vrača podatkov ("+response.status+").");
-    return response.json();
-  };
-  const results=await Promise.allSettled([
-    request("https://air-quality-api.open-meteo.com/v1/air-quality?"+airParams.toString()),
-    request("https://api.open-meteo.com/v1/forecast?"+weatherParams.toString())
+  const [airResult,weatherResult]=await Promise.allSettled([
+    requestJson("https://air-quality-api.open-meteo.com/v1/air-quality?"+airParams.toString()),
+    requestJson("https://api.open-meteo.com/v1/forecast?"+weatherParams.toString())
   ]);
   if(requestId!==locationRequestId)return;
-  const numeric=value=>typeof value==="number"&&Number.isFinite(value)?value:NaN;
-  const format=(value,digits=1)=>Number.isFinite(value)?new Intl.NumberFormat("sl-SI",{maximumFractionDigits:digits}).format(value):"—";
-  const [airResult,weatherResult]=results;
-  const aqi=airResult.status==="fulfilled"?numeric(airResult.value.current?.european_aqi):NaN;
-  if(weatherResult.status==="fulfilled"){
-    const data=weatherResult.value,current=data.current||{},daily=data.daily||{},hourly=data.hourly||{};
-    const temperature=numeric(current.temperature_2m),feels=numeric(current.apparent_temperature);
-    const minimum=numeric(daily.temperature_2m_min?.[0]),maximum=numeric(daily.temperature_2m_max?.[0]);
-    const wind=numeric(current.wind_speed_10m),windGust=numeric(current.wind_gusts_10m),uv=numeric(current.uv_index);
-    const currentTime=typeof current.time==="string"?`${current.time.slice(0,13)}:00`:"";
-    const currentHour=Array.isArray(hourly.time)?hourly.time.indexOf(currentTime):-1;
-    const precipitationProbability=currentHour>=0?numeric(hourly.precipitation_probability?.[currentHour]):NaN;
-    const precipitation=numeric(current.precipitation),visibilityMeters=numeric(current.visibility);
-    const visibility=visibilityMeters>=0?visibilityMeters/1000:NaN;
-    const intervalSeconds=numeric(current.interval);
-    const intervalMinutes=intervalSeconds>0?intervalSeconds/60:NaN;
-    const weatherCode=numeric(current.weather_code);
-    const localDate=typeof current.time==="string"?current.time.slice(0,10):null;
-    const daylightIndex=Array.isArray(daily.time)?Math.max(0,daily.time.indexOf(localDate)):0;
-    const sunrise=Array.isArray(daily.sunrise)?daily.sunrise[daylightIndex]:null;
-    const sunset=Array.isArray(daily.sunset)?daily.sunset[daylightIndex]:null;
-    const utcOffsetSeconds=numeric(data.utc_offset_seconds);
-    drawSunTimeline(sunrise,sunset,data.timezone);
-    drawMoonTimeline(null,null,data.timezone,"Pridobivam lunine čase …");
-    drawMoonPhase(null,null,"Pridobivam fazo lune …");
-    if(localDate&&Number.isFinite(utcOffsetSeconds)){
-      const moonParams=new URLSearchParams({
-        date:localDate,
-        coords:`${lat},${lon}`,
-        tz:String(utcOffsetSeconds/3600),
-        ID:"ZrakPWA"
-      });
-      request("https://aa.usno.navy.mil/api/rstt/oneday?"+moonParams.toString()).then(response=>{
-        if(requestId!==locationRequestId)return;
-        const lunar=response?.properties?.data;
-        if(response?.error||!lunar||!Array.isArray(lunar.moondata)){
-          throw new Error(response?.error||"USNO ni vrnil luninih časov.");
-        }
-        drawMoonPhase(lunar.curphase,lunar.fracillum);
-        const eventTime=phen=>{
-          const time=lunar.moondata.find(event=>event?.phen===phen)?.time;
-          return typeof time==="string"&&Number.isFinite(minuteOfDay(time))?time:null;
-        };
-        const moonrise=eventTime("Rise"),moonset=eventTime("Set");
-        const missingTimes=[];
-        if(!moonrise)missingTimes.push("vzhod");
-        if(!moonset)missingTimes.push("zahod");
-        const moonMessage=missingTimes.length===2
-          ?"Lunin vzhod in zahod za ta dan nista na voljo."
-          :missingTimes.length===1?`Lunin ${missingTimes[0]} za ta dan ni na voljo.`:"";
-        drawMoonTimeline(moonrise,moonset,data.timezone,moonMessage);
-      }).catch(error=>{
-        if(requestId!==locationRequestId)return;
-        drawMoonTimeline(null,null,data.timezone,"Luninih časov trenutno ni mogoče pridobiti.");
-        drawMoonPhase(null,null,"Faze lune trenutno ni mogoče pridobiti.");
-        console.error("Luninih časov ni bilo mogoče pridobiti iz USNO API.",error);
-      });
-    }else{
-      drawMoonTimeline(null,null,data.timezone,"Lunini časi za to lokacijo niso na voljo.");
-      drawMoonPhase(null,null,"Faza lune za to lokacijo ni na voljo.");
-    }
-    const currentIsDay=numeric(current.is_day);
-    weatherPhotoData={
-      precipitation,visibilityMeters,intervalMinutes,code:weatherCode,format,cloudCover:numeric(current.cloud_cover),sunrise,sunset,
-      timeZone:typeof data.timezone==="string"?data.timezone:null,
-      isDay:Number.isFinite(currentIsDay)?currentIsDay===1:null
-    };
-    renderWeatherPhoto();
-    $("weatherCondition").textContent=weatherPresentation(weatherCode,numeric(current.is_day)===1).description;
-    drawWeatherTimeline(hourly,currentHour,data.timezone);
-    drawDailyForecast(daily,format);
-    $("weatherTemperature").textContent=format(temperature);
-    const humidity=numeric(current.relative_humidity_2m);
-    $("weatherAdvice").textContent=weatherAdvice({
-      temperature,feels,humidity,precipitation,probability:precipitationProbability,wind,windGust,
-      code:weatherCode,visibility,uv,aqi,hourly,currentHour
-    });
-    $("weatherFeels").textContent=apparentTemperatureAdvice(temperature,feels,format);
-    setMetric("temperature",temperature,"temperatureGauge",gauges.temperature,"Temperatura");
-    $("temperatureNote").textContent=`Občutena ${format(feels)}° · min ${format(minimum)}° · maks ${format(maximum)}°`;
-    setMetric("humidity",humidity,"humidityGauge",gauges.humidity,"Relativna vlažnost",0);
-    $("visibility").textContent=Number.isFinite(visibility)?format(visibility,1):"—";
-    drawGauge("visibilityGauge",visibility,gauges.visibility,"Vidljivost");
-    const visibilityBand=Number.isFinite(visibility)?bandIndex(visibility,gauges.visibility.steps):-1;
-    $("visibilityStatus").textContent=visibilityBand>=0?visibilityLevels[visibilityBand]:"Ni podatka";
-    setMetric("precipitationProbability",precipitationProbability,"precipitationGauge",gauges.precipitation,"Možnost padavin",0);
-    const intervalDescription=Number.isFinite(intervalMinutes)?`zadnjih ${format(intervalMinutes,0)} min`:"zadnjem intervalu";
-    $("precipitationNote").textContent=`Količina v ${intervalDescription}: ${format(precipitation,2)} mm`;
-    const pressure=numeric(current.pressure_msl),pressureBand=Number.isFinite(pressure)?bandIndex(pressure,gauges.pressure.steps):-1;
-    setMetric("pressure",pressure,"pressureGauge",gauges.pressure,"Zračni tlak",0);
-    $("pressureStatus").textContent=pressureBand>=0?pressureLevels[pressureBand]:"Ni podatka";
-    $("pressureNote").textContent=pressureForecastNote(hourly,currentHour,format);
-    setMetric("wind",wind,"windGauge",gauges.wind,"Veter");
-    $("windStatus").textContent=Number.isFinite(wind)?windNames[bandIndex(wind,gauges.wind.steps)]:"Ni podatka";
-    $("windNote").textContent=`Smer ${windDirection(numeric(current.wind_direction_10m))} · sunki ${format(windGust,0)} km/h`;
-    const cloudCover=numeric(current.cloud_cover);
-    setMetric("cloudCover",cloudCover,"cloudCoverGauge",gauges.cloudCover,"Oblačnost",0);
-    setMetric("uv",uv,"uvGauge",gauges.uv,"UV-indeks");
-    $("uvStatus").textContent=Number.isFinite(uv)?levelNames[bandIndex(uv,gauges.uv.steps)]:"Ni podatka";
-    updateUvAdvice(uv);
-  }else{
-    drawSunTimeline(null,null,null);
-    drawMoonTimeline(null,null,null,"Lunini časi trenutno niso na voljo.");
-    drawMoonPhase(null,null,"Faza lune trenutno ni na voljo.");
+  const air=airResult.value?.current;
+  const weather=weatherResult.value;
+  displayedLocation={lat,lon};
+  renderMeasurements(air||{},weather||{},context);
+  if(!weather?.current){
     $("weatherError").style.display="block";
     $("weatherError").textContent="Vremenskih podatkov trenutno ni mogoče pridobiti.";
-    drawDailyForecast({},format);
-    $("weatherCondition").textContent="Vreme ni na voljo";
-    weatherPhotoData={precipitation:NaN,visibilityMeters:NaN,intervalMinutes:NaN,code:NaN,format,cloudCover:NaN,sunrise:null,sunset:null,timeZone:null,isDay:null};
-    renderWeatherPhoto();
-    drawWeatherTimeline({},-1);
-    $("pressureNote").textContent="Trend zračnega tlaka trenutno ni na voljo.";
-    $("weatherTemperature").textContent="—";
-    $("weatherAdvice").textContent="Vremensko priporočilo trenutno ni na voljo.";
-    $("weatherFeels").textContent="Občutena temperatura trenutno ni na voljo.";
-    setMetric("precipitationProbability",NaN,"precipitationGauge",gauges.precipitation,"Možnost padavin",0);
-    $("precipitationNote").textContent="Količina padavin trenutno ni na voljo.";
-    $("visibility").textContent="—";
-    drawGauge("visibilityGauge",NaN,gauges.visibility,"Vidljivost");
-    $("visibilityStatus").textContent="Ni podatka";
-    setMetric("uv",NaN,"uvGauge",gauges.uv,"UV-indeks");
-    $("uvStatus").textContent="Ni podatka";
-    updateUvAdvice(NaN);
   }
-  if(airResult.status==="rejected"){
+  if(!air){
     $("error").style.display="block";
-    $("error").textContent=airResult.reason.message+" Preveri internetno povezavo in poskusi znova.";
+    $("error").textContent="Podatkov o kakovosti zraka trenutno ni mogoče pridobiti.";
     $("aqiDesc").textContent="Podatkov ni bilo mogoče pridobiti.";
-    $("refresh").textContent="Ni podatkov · poskusi znova";
-    return;
+    $("refresh").textContent="Poskusi znova";
   }
-  const data=airResult.value,c=data.current||{};
-  currentAirQualityIndex=aqi;
+}
+function renderMeasurements(air,weather,context){
+  currentAirQualityIndex=numeric(air.european_aqi);
+  renderAirQuality(air,currentAirQualityIndex);
+  renderWeather(weather,currentAirQualityIndex,context);
+}
+function renderWeather(data,aqi,{lat,lon,requestId}){
+  const format=(value,digits=1)=>Number.isFinite(value)?new Intl.NumberFormat("sl-SI",{maximumFractionDigits:digits}).format(value):"—";
+  const current=data.current||{},daily=data.daily||{},hourly=data.hourly||{};
+  const temperature=numeric(current.temperature_2m),feels=numeric(current.apparent_temperature);
+  const minimum=numeric(daily.temperature_2m_min?.[0]),maximum=numeric(daily.temperature_2m_max?.[0]);
+  const wind=numeric(current.wind_speed_10m),windGust=numeric(current.wind_gusts_10m),uv=numeric(current.uv_index);
+  const currentTime=typeof current.time==="string"?`${current.time.slice(0,13)}:00`:"";
+  const currentHour=Array.isArray(hourly.time)?hourly.time.indexOf(currentTime):-1;
+  const precipitationProbability=currentHour>=0?numeric(hourly.precipitation_probability?.[currentHour]):NaN;
+  const precipitation=numeric(current.precipitation),visibilityMeters=numeric(current.visibility);
+  const visibility=visibilityMeters>=0?visibilityMeters/1000:NaN;
+  const intervalSeconds=numeric(current.interval);
+  const intervalMinutes=intervalSeconds>0?intervalSeconds/60:NaN;
+  const weatherCode=numeric(current.weather_code);
+  const localDate=typeof current.time==="string"?current.time.slice(0,10):null;
+  const daylightIndex=Array.isArray(daily.time)?Math.max(0,daily.time.indexOf(localDate)):0;
+  const sunrise=Array.isArray(daily.sunrise)?daily.sunrise[daylightIndex]:null;
+  const sunset=Array.isArray(daily.sunset)?daily.sunset[daylightIndex]:null;
+  const utcOffsetSeconds=numeric(data.utc_offset_seconds);
+  drawSunTimeline(sunrise,sunset,data.timezone);
+  drawMoonTimeline(null,null,data.timezone,"Pridobivam lunine čase …");
+  drawMoonPhase(null,null,"Pridobivam fazo lune …");
+  if(localDate&&Number.isFinite(utcOffsetSeconds)){
+    const moonParams=new URLSearchParams({
+      date:localDate,
+      coords:`${lat},${lon}`,
+      tz:String(utcOffsetSeconds/3600),
+      ID:"ZrakPWA"
+    });
+    requestJson("https://aa.usno.navy.mil/api/rstt/oneday?"+moonParams.toString()).then(response=>{
+      if(requestId!==locationRequestId)return;
+      const lunar=response?.properties?.data;
+      if(response?.error||!lunar||!Array.isArray(lunar.moondata)){
+        throw new Error(response?.error||"USNO ni vrnil luninih časov.");
+      }
+      drawMoonPhase(lunar.curphase,lunar.fracillum);
+      const eventTime=phen=>{
+        const time=lunar.moondata.find(event=>event?.phen===phen)?.time;
+        return typeof time==="string"&&Number.isFinite(minuteOfDay(time))?time:null;
+      };
+      const moonrise=eventTime("Rise"),moonset=eventTime("Set");
+      const missingTimes=[];
+      if(!moonrise)missingTimes.push("vzhod");
+      if(!moonset)missingTimes.push("zahod");
+      const moonMessage=missingTimes.length===2
+        ?"Lunin vzhod in zahod za ta dan nista na voljo."
+        :missingTimes.length===1?`Lunin ${missingTimes[0]} za ta dan ni na voljo.`:"";
+      drawMoonTimeline(moonrise,moonset,data.timezone,moonMessage);
+    }).catch(error=>{
+      if(requestId!==locationRequestId)return;
+      drawMoonTimeline(null,null,data.timezone,"Luninih časov trenutno ni mogoče pridobiti.");
+      drawMoonPhase(null,null,"Faze lune trenutno ni mogoče pridobiti.");
+      console.error("Luninih časov ni bilo mogoče pridobiti iz USNO API.",error);
+    });
+  }else{
+    drawMoonTimeline(null,null,data.timezone,"Lunini časi za to lokacijo niso na voljo.");
+    drawMoonPhase(null,null,"Faza lune za to lokacijo ni na voljo.");
+  }
+  const currentIsDay=numeric(current.is_day);
+  weatherPhotoData={
+    precipitation,visibilityMeters,intervalMinutes,code:weatherCode,format,cloudCover:numeric(current.cloud_cover),sunrise,sunset,
+    timeZone:typeof data.timezone==="string"?data.timezone:null,
+    isDay:Number.isFinite(currentIsDay)?currentIsDay===1:null
+  };
+  renderWeatherPhoto();
+  $("weatherCondition").textContent=data.current?weatherPresentation(weatherCode,currentIsDay===1).description:"Vreme ni na voljo";
+  drawWeatherTimeline(hourly,currentHour,data.timezone);
+  drawDailyForecast(daily,format);
+  $("weatherTemperature").textContent=format(temperature);
+  const humidity=numeric(current.relative_humidity_2m);
+  $("weatherAdvice").textContent=data.current?weatherAdvice({
+    temperature,feels,humidity,precipitation,probability:precipitationProbability,wind,windGust,
+    code:weatherCode,visibility,uv,aqi,hourly,currentHour
+  }):"Vremensko priporočilo trenutno ni na voljo.";
+  $("weatherFeels").textContent=apparentTemperatureAdvice(temperature,feels,format);
+  setMetric("temperature",temperature,"temperatureGauge",gauges.temperature,"Temperatura");
+  $("temperatureNote").textContent=data.current?`Občutena ${format(feels)}° · min ${format(minimum)}° · maks ${format(maximum)}°`:"Temperatura trenutno ni na voljo.";
+  setMetric("humidity",humidity,"humidityGauge",gauges.humidity,"Relativna vlažnost",0);
+  $("visibility").textContent=Number.isFinite(visibility)?format(visibility,1):"—";
+  drawGauge("visibilityGauge",visibility,gauges.visibility,"Vidljivost");
+  const visibilityBand=Number.isFinite(visibility)?bandIndex(visibility,gauges.visibility.steps):-1;
+  $("visibilityStatus").textContent=visibilityBand>=0?visibilityLevels[visibilityBand]:"Ni podatka";
+  setMetric("precipitationProbability",precipitationProbability,"precipitationGauge",gauges.precipitation,"Možnost padavin",0);
+  const intervalDescription=Number.isFinite(intervalMinutes)?`zadnjih ${format(intervalMinutes,0)} min`:"zadnjem intervalu";
+  $("precipitationNote").textContent=Number.isFinite(precipitation)?`Količina v ${intervalDescription}: ${format(precipitation,2)} mm`:"Količina padavin trenutno ni na voljo.";
+  const pressure=numeric(current.pressure_msl),pressureBand=Number.isFinite(pressure)?bandIndex(pressure,gauges.pressure.steps):-1;
+  setMetric("pressure",pressure,"pressureGauge",gauges.pressure,"Zračni tlak",0);
+  $("pressureStatus").textContent=pressureBand>=0?pressureLevels[pressureBand]:"Ni podatka";
+  $("pressureNote").textContent=pressureForecastNote(hourly,currentHour,format);
+  setMetric("wind",wind,"windGauge",gauges.wind,"Veter");
+  $("windStatus").textContent=Number.isFinite(wind)?windNames[bandIndex(wind,gauges.wind.steps)]:"Ni podatka";
+  $("windNote").textContent=data.current?`Smer ${windDirection(numeric(current.wind_direction_10m))} · sunki ${format(windGust,0)} km/h`:"Podatki o vetru trenutno niso na voljo.";
+  const cloudCover=numeric(current.cloud_cover);
+  setMetric("cloudCover",cloudCover,"cloudCoverGauge",gauges.cloudCover,"Oblačnost",0);
+  setMetric("uv",uv,"uvGauge",gauges.uv,"UV-indeks");
+  $("uvStatus").textContent=Number.isFinite(uv)?levelNames[bandIndex(uv,gauges.uv.steps)]:"Ni podatka";
+  updateUvAdvice(uv);
+}
+function renderAirQuality(c,aqi){
   $("aqi").textContent=Number.isFinite(aqi)?Math.round(aqi):"—";
   const aqiLevel=Number.isFinite(aqi)?level(aqi):0;
-  updateAirQualityPhoto(aqi);
   $("grade").textContent=Number.isFinite(aqi)?names[aqiLevel]:"Ni podatka";
-  $("grade").style.color=colors[aqiLevel];
+  $("grade").style.color=Number.isFinite(aqi)?colors[aqiLevel]:"var(--muted)";
   drawGauge("aqiGauge",aqi,gauges.aqi,"Evropski indeks kakovosti zraka");
   $("aqiDesc").textContent="Indeks";
   updateAdvice(aqi);
@@ -1629,10 +1628,10 @@ async function load(lat,lon,requestId){
       const index=Number.isFinite(value)?bandIndex(value,config.steps,key!=="co"):-1;
       if(key==="co"){
         status.textContent=index<0?"Ni podatka · ni del EAQI":coLevelNames[index]+" · ni del EAQI";
-        if(index>=0)status.style.color=config.colors[index];
+        status.style.color=index>=0?config.colors[index]:"var(--muted)";
       }else{
         status.textContent=index<0?"Ni podatka":pollutantLevels[index]||"Izjemno slaba";
-        if(index>=0)status.style.color=colors[Math.min(index,colors.length-1)];
+        status.style.color=index>=0?colors[Math.min(index,colors.length-1)]:"var(--muted)";
       }
     }
   }
@@ -1653,7 +1652,7 @@ async function start(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem("airLocation")||"null")}catch{}
   const loc=saved||fallback;
   const savedPlace=loc.place&&loc.place!=="Tvoja lokacija"?loc.place:loc.name||fallback.name;
-  $("location").textContent=savedPlace;
+  if(!displayedLocation)$("location").textContent=savedPlace;
   if(navigator.geolocation){
     navigator.geolocation.getCurrentPosition(
       p=>{
@@ -1679,7 +1678,10 @@ async function start(){
       },
       {enableHighAccuracy:false,timeout:7000,maximumAge:900000}
     );
-  }else load(loc.lat,loc.lon,requestId);
+  }else{
+    $("location").textContent=savedPlace;
+    load(loc.lat,loc.lon,requestId);
+  }
 }
 $("refresh").addEventListener("click",start);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
