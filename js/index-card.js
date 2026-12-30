@@ -20,6 +20,14 @@ const IndexCard = {
           const marker = document.createComment(mainCardId);
           element.before(marker);
           slots.set(mainCardId, marker);
+          const details = element.matches("details") ? element : element.querySelector("details");
+          if (details) {
+            details.open = true;
+            const summary = details.querySelector(":scope > summary");
+            if (summary) {
+              summary.addEventListener("click", (event) => event.preventDefault());
+            }
+          }
         }
       }
     }

@@ -75,7 +75,7 @@ const Forecast = (() => {
       values.className = "weather-hour-values";
       const temperatureValue = document.createElement("span");
       temperatureValue.className = "weather-hour-temperature";
-      temperatureValue.textContent = `${temperatureLabel}°`;
+      temperatureValue.textContent = `${temperatureLabel} °C`;
       const windValue = document.createElement("span");
       windValue.className = "weather-hour-wind";
       windValue.textContent = `${windLabel} km/h`;
@@ -91,7 +91,7 @@ const Forecast = (() => {
       const label = document.createElement("span");
       label.className = "weather-hour-time";
       label.textContent = time.slice(11, 16);
-      item.append(values, icon, tick, label);
+      item.append(icon, values, tick, label);
       timeline.append(item);
     }
     if (timeline.childElementCount) {

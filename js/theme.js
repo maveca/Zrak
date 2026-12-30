@@ -17,17 +17,9 @@
       theme === "dark" || (theme === "system" && systemTheme.matches) ? "#202725" : "#f4f2e9";
   }
 
-  let savedTheme = "system";
-  try {
-    savedTheme = localStorage.getItem("zrakTheme") || "system";
-  } catch {}
-  setTheme(savedTheme);
+  setTheme("system");
   themeChoice.addEventListener("change", () => {
-    const theme = themeChoice.value;
-    setTheme(theme);
-    try {
-      localStorage.setItem("zrakTheme", theme);
-    } catch {}
+    setTheme(themeChoice.value);
   });
   systemTheme.addEventListener("change", () => {
     if ((document.documentElement.dataset.theme || "system") === "system") {

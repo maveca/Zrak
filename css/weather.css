@@ -181,7 +181,7 @@
 .weather-timeline.has-hours::before {
   content: "";
   position: absolute;
-  top: 64px;
+  top: 68px;
   left: 7.143%;
   right: 7.143%;
   height: 1px;
@@ -189,7 +189,7 @@
 }
 .weather-hour {
   display: grid;
-  grid-template-rows: 30px 26px 8px auto;
+  grid-template-rows: 26px 34px 8px auto;
   justify-items: center;
   row-gap: 2px;
 }
@@ -204,11 +204,12 @@
   white-space: nowrap;
 }
 .weather-hour-temperature {
+  font-size: 13px;
   font-weight: 650;
   color: var(--text);
 }
 .weather-hour-wind {
-  font-size: 8px;
+  font-size: 11px;
   color: var(--muted);
 }
 .weather-hour-icon {
@@ -234,7 +235,7 @@
 }
 .weather-now-marker {
   position: absolute;
-  top: 64px;
+  top: 68px;
   z-index: 2;
   width: 0;
   height: 0;

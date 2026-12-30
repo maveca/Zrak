@@ -69,4 +69,12 @@ document.getElementById("photoSimulationControls").innerHTML = /* HTML */ `
       <option value="100">Oblačno · 100%</option>
     </select>
   </label>
+  <label for="themeChoice">
+    Barvna tema
+    <select id="themeChoice" aria-label="Barvna tema">
+      <option value="system" selected>Sistemska</option>
+      <option value="light">Svetla</option>
+      <option value="dark">Temna</option>
+    </select>
+  </label>
 `;

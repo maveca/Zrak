@@ -2,7 +2,7 @@
 
 document.getElementById("airQualityCard").innerHTML = /* HTML */ `
   <div class="error" id="error"></div>
-  <details class="hero-indicator">
+  <details class="hero-indicator" open>
     <summary class="hero-summary">
       <div class="hero-main">
         <div class="metric-row">

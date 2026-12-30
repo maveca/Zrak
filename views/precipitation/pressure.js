@@ -1,6 +1,6 @@
 "use strict";
 
-document.getElementById("weatherMetrics").insertAdjacentHTML(
+document.getElementById("weatherDetailMetrics").insertAdjacentHTML(
   "beforeend",
   /* HTML */ `
     <div class="metric">

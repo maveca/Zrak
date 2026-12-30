@@ -84,11 +84,6 @@
         </div>
         <div class="header-tools">
           <div class="loc" id="location">Določam lokacijo …</div>
-          <select class="theme-choice" id="themeChoice" aria-label="Barvna tema">
-            <option value="light">Svetla</option>
-            <option value="dark">Temna</option>
-            <option value="system">Sistem</option>
-          </select>
         </div>
       </header>
 
@@ -128,19 +123,12 @@
       <!-- Mesto za aktivno glavno kartico -->
       <div id="activeMainCardPlaceholder" class="active-main-card-placeholder"></div>
 
-      <!-- Simulacija pri lokalnem odpiranju datoteke -->
-      <fieldset class="photo-simulation" id="photoSimulationControls" hidden></fieldset>
-      <p class="photo-simulation-note" id="photoSimulationNote" hidden>
-        Simulacija vpliva samo na fotografijo; vremenski podatki in kartice ostanejo
-        nespremenjeni.
-      </p>
-
       <!-- Trenutno vreme in napoved -->
       <div class="error" id="weatherError"></div>
-      <details id="weatherCard" class="hero-indicator weather-indicator"></details>
+      <details id="weatherCard" class="hero-indicator weather-indicator" open></details>
 
       <!-- Padavine in druge meritve -->
-      <details id="precipitationCard" class="hero-indicator precipitation-indicator"></details>
+      <details id="precipitationCard" class="hero-indicator precipitation-indicator" open></details>
 
       <!-- Kakovost zraka in onesnaževala -->
       <section id="airQualityCard" class="hero"></section>
@@ -150,6 +138,7 @@
         id="uvCard"
         class="hero-indicator uv-indicator"
         aria-labelledby="uvTitle"
+        open
       ></details>
 
       <!-- Koledar -->
@@ -158,6 +147,13 @@
         class="hero-indicator calendar-indicator"
         aria-labelledby="calendarTitle"
       ></details>
+
+      <!-- Simulacija pri lokalnem odpiranju datoteke -->
+      <fieldset class="photo-simulation" id="photoSimulationControls" hidden></fieldset>
+      <p class="photo-simulation-note" id="photoSimulationNote" hidden>
+        Simulacija vpliva samo na fotografijo; vremenski podatki in kartice ostanejo
+        nespremenjeni.
+      </p>
 
       <!-- Viri -->
       <p class="foot">

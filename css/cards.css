@@ -9,7 +9,7 @@
 }
 .hero-summary {
   display: block;
-  cursor: pointer;
+  cursor: default;
   list-style: none;
 }
 .hero-summary::-webkit-details-marker {
@@ -82,16 +82,7 @@
   color: var(--muted);
 }
 .expand-icon {
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 8px solid var(--muted);
-  flex: 0 0 auto;
-}
-.hero-indicator[open] .expand-icon {
-  border-top: 0;
-  border-bottom: 8px solid var(--muted);
+  display: none;
 }
 .hero-indicator .grid {
   margin-top: 14px;
