@@ -11,7 +11,7 @@ document.getElementById("airQualityCard").innerHTML = /* HTML */ `
         </div>
         <div class="metric-meta">
           <div class="status" id="grade">Pridobivam podatke</div>
-          <div class="unit" id="aqiDesc">Indeks</div>
+          <div class="unit" id="aqiDesc"></div>
         </div>
         <svg class="instrument" id="aqiGauge"></svg>
       </div>

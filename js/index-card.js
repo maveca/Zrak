@@ -1,15 +1,62 @@
 "use strict";
 
 const IndexCard = {
+  cardMap: {
+    temperatureIndexCard: "weatherCard",
+    precipitationIndexCard: "precipitationCard",
+    airQualityIndexCard: "airQualityCard",
+    uvIndexCard: "uvCard",
+  },
+
   setupSelection() {
     const cards = [...document.querySelectorAll("button.index-card")];
+    const placeholder = Shared.$("activeMainCardPlaceholder");
+    const slots = new Map();
+
+    if (placeholder) {
+      for (const mainCardId of Object.values(this.cardMap)) {
+        const element = Shared.$(mainCardId);
+        if (element) {
+          const marker = document.createComment(mainCardId);
+          element.before(marker);
+          slots.set(mainCardId, marker);
+        }
+      }
+    }
+
+    const showCard = (activeCard) => {
+      for (const item of cards) {
+        item.setAttribute("aria-pressed", String(item === activeCard));
+      }
+      if (!placeholder) {
+        return;
+      }
+
+      const activeMainCardId = this.cardMap[activeCard.id];
+      for (const [mainCardId, marker] of slots.entries()) {
+        const element = Shared.$(mainCardId);
+        if (!element) {
+          continue;
+        }
+        if (mainCardId === activeMainCardId) {
+          element.hidden = false;
+          placeholder.appendChild(element);
+        } else {
+          element.hidden = true;
+          marker.after(element);
+        }
+      }
+    };
 
     for (const card of cards) {
-      card.addEventListener("click", () => {
-        for (const item of cards) {
-          item.setAttribute("aria-pressed", String(item === card));
-        }
-      });
+      card.addEventListener("click", () => showCard(card));
+    }
+
+    const defaultCard =
+      cards.find((card) => card.getAttribute("aria-pressed") === "true") ||
+      Shared.$("temperatureIndexCard");
+    if (defaultCard) {
+      showCard(defaultCard);
     }
   },
 

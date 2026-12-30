@@ -211,6 +211,7 @@ const Weather = (() => {
     setMetric("cloudCover", cloudCover, "cloudCoverGauge", Scales.cloudCover, "Oblačnost", 0);
 
     const uvLevel = bandIndex(uv, Scales.uv.steps);
+    $("uv").style.setProperty("--index-color", Number.isFinite(uv) ? Scales.uv.colors[uvLevel] : "");
     IndexCard.update("indexUv", uv, cached, Scales.uv.colors[uvLevel]);
     setMetric("uv", uv, "uvGauge", Scales.uv, "UV-indeks");
     $("uvStatus").textContent = Number.isFinite(uv) ? uvLevelNames[uvLevel] : "Ni podatka";

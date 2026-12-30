@@ -25,6 +25,14 @@
 .hero-indicator .metric-row {
   align-items: flex-end;
 }
+.metric-reading {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+.metric-reading .unit {
+  margin-top: 0.55em;
+}
 .hero-indicator .metric-meta {
   align-items: flex-start;
 }
@@ -33,17 +41,23 @@
   color: var(--muted);
 }
 .hero-indicator .value {
-  font-size: clamp(48px, 12vw, 64px);
+  font-size: min(8vw, 46px);
   line-height: 1;
   font-weight: 650;
   letter-spacing: -0.04em;
-  color: var(--text);
+  color: var(--index-color, var(--text));
+  color: light-dark(
+    color-mix(in srgb, var(--index-color, var(--text)), black 38%),
+    color-mix(in srgb, var(--index-color, var(--text)), white 10%)
+  );
 }
 .hero-indicator .status {
   font-size: calc(11px + 2pt);
 }
 .hero-indicator .unit {
-  font-size: calc(11px + 2pt);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
   color: var(--muted);
   text-align: right;
   white-space: normal;

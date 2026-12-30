@@ -23,6 +23,7 @@
 }
 .calendar-time {
   white-space: nowrap;
+  color: #fff;
 }
 .calendar-indicator[open] .calendar-month {
   margin-top: 14px;

@@ -59,11 +59,12 @@ const AirQuality = (() => {
   function render(current, aqi, savedAt) {
     $("aqi").textContent = Number.isFinite(aqi) ? Math.round(aqi) : "—";
     const aqiLevel = Number.isFinite(aqi) ? level(aqi) : 0;
+    $("aqi").style.setProperty("--index-color", Number.isFinite(aqi) ? colors[aqiLevel] : "");
     IndexCard.update("indexAqi", aqi, savedAt, colors[aqiLevel]);
     $("grade").textContent = Number.isFinite(aqi) ? names[aqiLevel] : "Ni podatka";
     $("grade").style.color = Number.isFinite(aqi) ? colors[aqiLevel] : "var(--muted)";
     drawGauge("aqiGauge", aqi, Scales.aqi, "Evropski indeks kakovosti zraka");
-    $("aqiDesc").textContent = savedAt ? "Shranjeni indeks" : "Indeks";
+    $("aqiDesc").textContent = savedAt ? "Shranjeni podatki" : "";
     if (savedAt) {
       $("walkTitle").textContent = "Shranjeni podatki o zraku";
       $("walkText").textContent = "Za priporočilo za sprehod so potrebni sveži podatki.";

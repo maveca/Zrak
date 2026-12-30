@@ -22,13 +22,6 @@ const Photo = (() => {
       nightUrl: "./night-assets/ljubljana-kongresni-trg-night.jpg",
       alt: "Ljubljanski grad nad Kongresnim trgom",
       nightAlt: "Nočni Kongresni trg z osvetljenimi mestnimi okni",
-      credit: {
-        author: "Rok Hodej",
-        source:
-          "https://commons.wikimedia.org/wiki/File:Kongresni_trg,_Ljubljana_(14126162610).jpg",
-        license: "CC BY 2.0",
-        licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
-      },
     },
     {
       url: "./assets/highway-traffic.jpg",

@@ -119,3 +119,11 @@
   font-size: 11px;
   color: var(--muted);
 }
+
+.active-main-card-placeholder {
+  margin-top: var(--card-gap);
+}
+
+.active-main-card-placeholder > :first-child {
+  margin-top: 0;
+}

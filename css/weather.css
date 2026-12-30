@@ -127,13 +127,14 @@
 }
 .weather-heading-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-rows: auto auto;
-  column-gap: 12px;
+  column-gap: 3px;
   align-items: end;
 }
 .weather-title,
 .weather-description {
+  margin-right: 9px;
   font-size: calc(12px + 2pt);
   font-weight: 400;
   color: var(--muted);
@@ -150,17 +151,24 @@
 .weather-temperature {
   grid-column: 2;
   grid-row: 1;
-  font-size: clamp(48px, 12vw, 64px);
+  font-size: min(8vw, 46px);
   line-height: 1;
   font-weight: 650;
   letter-spacing: -0.04em;
-  color: var(--text);
+  color: var(--index-color, var(--text));
+  color: light-dark(
+    color-mix(in srgb, var(--index-color, var(--text)), black 38%),
+    color-mix(in srgb, var(--index-color, var(--text)), white 10%)
+  );
 }
 .weather-unit {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: end;
-  font-size: calc(12px + 2pt);
+  grid-column: 3;
+  grid-row: 1;
+  align-self: flex-start;
+  margin-top: 0.55em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
   color: var(--muted);
 }
 

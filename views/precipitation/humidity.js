@@ -6,11 +6,13 @@ document.getElementById("weatherMetrics").insertAdjacentHTML(
     <div class="metric">
       <div class="metric-row">
         <div class="name">Vlažnost</div>
-        <div class="value" id="humidity">—</div>
+        <div class="metric-reading">
+          <div class="value" id="humidity">—</div>
+          <div class="unit">%</div>
+        </div>
       </div>
       <div class="metric-meta">
         <div class="status">Relativna vlažnost</div>
-        <div class="unit">%</div>
       </div>
       <svg class="instrument" id="humidityGauge"></svg>
       <p class="metric-note">

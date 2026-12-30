@@ -8,7 +8,6 @@ document.getElementById("uvCard").innerHTML = /* HTML */ `
     </div>
     <div class="metric-meta">
       <div class="status" id="uvStatus">—</div>
-      <div class="unit">indeks</div>
     </div>
     <svg class="instrument" id="uvGauge"></svg>
     <div class="uv-footer-row">

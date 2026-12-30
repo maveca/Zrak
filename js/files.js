@@ -2,7 +2,7 @@
 
 // Ob spremembi predpomnjenih datotek zvišaj različico.
 const CACHE_PREFIX = "zrak-pwa-";
-const CACHE = CACHE_PREFIX + "v122";
+const CACHE = CACHE_PREFIX + "v131";
 
 const FILES = [
   "./",
