@@ -6,7 +6,7 @@ document.getElementById("weatherCard").insertAdjacentHTML(
     <section class="daily-forecast-details">
       <div class="weather-forecast-heading">
         <div class="name">Napoved</div>
-        <div class="status" id="forecastLabel">Za naslednjih 7 dni</div>
+        <div class="status" id="forecastLabel">Za naslednjih 14 dni</div>
       </div>
       <section
         class="daily-forecast"
@@ -16,9 +16,6 @@ document.getElementById("weatherCard").insertAdjacentHTML(
       >
         <span class="daily-forecast-message">Pridobivam vremensko napoved …</span>
       </section>
-    </section>
-    <section class="precipitation-details">
-      <section class="weather-grid" id="weatherDetailMetrics"></section>
     </section>
   `,
 );

@@ -113,11 +113,21 @@ const Gauges = (() => {
   }
 
   function setMetric(id, value, gaugeId, config, label, digits = 1) {
-    $(id).textContent = Number.isFinite(value)
+    const element = $(id);
+    element.textContent = Number.isFinite(value)
       ? value < 10
         ? value.toFixed(digits)
         : Math.round(value)
       : "—";
+    if (Number.isFinite(value) && Array.isArray(config.colors) && config.colors.length) {
+      const index = bandIndex(value, config.steps, id !== "co");
+      element.style.setProperty(
+        "--index-color",
+        config.colors[Math.min(index, config.colors.length - 1)],
+      );
+    } else {
+      element.style.setProperty("--index-color", "");
+    }
     drawGauge(gaugeId, value, config, label);
   }
 

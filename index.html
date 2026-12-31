@@ -22,6 +22,7 @@
     <!-- Predloge morajo biti naložene pred skriptami, ki uporabljajo njihove elemente. -->
     <script defer src="views/photo.js"></script>
     <script defer src="views/photo/simulation.js"></script>
+    <script defer src="views/index-card/weather.js"></script>
     <script defer src="views/index-card/temperature.js"></script>
     <script defer src="views/index-card/precipitation.js"></script>
     <script defer src="views/index-card/air-quality.js"></script>
@@ -99,9 +100,16 @@
       <div class="index-cards" role="group" aria-label="Izbira kazalnika">
         <button
           type="button"
+          class="index-card index-card--icon-only"
+          id="weatherIndexCard"
+          aria-pressed="true"
+          title="Vremenska napoved"
+        ></button>
+        <button
+          type="button"
           class="index-card"
           id="temperatureIndexCard"
-          aria-pressed="true"
+          aria-pressed="false"
         ></button>
         <button
           type="button"
@@ -126,6 +134,11 @@
       <!-- Trenutno vreme in napoved -->
       <div class="error" id="weatherError"></div>
       <details id="weatherCard" class="hero-indicator weather-indicator" open></details>
+
+      <!-- Temperatura, zračni tlak in veter -->
+      <section id="temperatureCard" class="hero-indicator temperature-indicator">
+        <section class="weather-grid" id="weatherDetailMetrics"></section>
+      </section>
 
       <!-- Padavine in druge meritve -->
       <details id="precipitationCard" class="hero-indicator precipitation-indicator" open></details>

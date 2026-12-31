@@ -1,9 +1,9 @@
 "use strict";
 
-document.getElementById("weatherDetailMetrics").insertAdjacentHTML(
-  "beforeend",
+document.getElementById("temperatureCard").insertAdjacentHTML(
+  "afterbegin",
   /* HTML */ `
-    <div class="metric">
+    <div class="temperature-main">
       <div class="metric-row">
         <div class="name">Temperatura</div>
         <div class="metric-reading">

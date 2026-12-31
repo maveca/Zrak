@@ -109,20 +109,41 @@ const Weather = (() => {
 
   function renderSummary(data, conditions, aqi, cached) {
     const { hourly, daily, currentHour, temperature, feels, code, isDay } = conditions;
-    $("weatherTitle").textContent = cached ? "Vreme · shranjeno" : "Vreme - trenutno stanje";
-    $("forecastLabel").textContent = cached ? "Shranjena napoved" : "Za naslednjih 7 dni";
-    $("weatherCondition").textContent = data.current
+    const description = data.current
       ? Conditions.weatherPresentation(code, isDay).description
-      : "Vreme ni na voljo";
+      : "";
+    $("weatherTitle").textContent = cached
+      ? description
+        ? `Vreme - ${description} · shranjeno`
+        : "Vreme · shranjeno"
+      : description
+        ? `Vreme - ${description}`
+        : "Vreme";
+    $("forecastLabel").textContent = cached ? "Shranjena napoved" : "Za naslednjih 14 dni";
+    $("weatherCondition").textContent = "Trenutno stanje in napoved za 24 ur";
+    const weatherIcon = $("indexWeatherIcon");
+    if (weatherIcon) {
+      weatherIcon.replaceChildren();
+      if (data.current) {
+        const state = Conditions.weatherPresentation(code, isDay);
+        Conditions.appendWeatherIcon(weatherIcon, state);
+        $("indexWeatherSaved").hidden = !cached;
+      } else {
+        weatherIcon.textContent = "—";
+        $("indexWeatherSaved").hidden = true;
+      }
+    }
     Forecast.drawWeatherTimeline(hourly, currentHour, data.timezone, cached);
     Forecast.drawDailyForecast(daily, cached);
     $("weatherTemperature").textContent = format(temperature);
     const reading = $("indexTemperature");
     const scale = Scales.temperature;
-    IndexCard.update("indexTemperature", temperature, cached);
-    reading.style.color = Number.isFinite(temperature)
+    const temperatureColor = Number.isFinite(temperature)
       ? scale.colors[bandIndex(temperature, scale.steps)]
       : "";
+    $("weatherTemperature").style.setProperty("--index-color", temperatureColor);
+    IndexCard.update("indexTemperature", temperature, cached);
+    reading.style.color = temperatureColor;
     if (cached) {
       $("weatherAdvice").textContent = "Za vremensko priporočilo so potrebni sveži podatki.";
       $("weatherFeels").textContent = "Občutena temperatura ob meritvi: " + format(feels) + " °C";
@@ -165,10 +186,17 @@ const Weather = (() => {
     const visibilityBand = Number.isFinite(visibility)
       ? bandIndex(visibility, Scales.visibility.steps)
       : -1;
+    $("visibility").style.setProperty(
+      "--index-color",
+      visibilityBand >= 0 ? Scales.visibility.colors[visibilityBand] : "",
+    );
     $("visibilityStatus").textContent =
       visibilityBand >= 0 ? visibilityLevels[visibilityBand] : "Ni podatka";
 
-    IndexCard.update("indexPrecipitation", probability, cached);
+    const precipitationColor = Number.isFinite(probability)
+      ? Scales.precipitation.colors[bandIndex(probability, Scales.precipitation.steps)]
+      : "";
+    IndexCard.update("indexPrecipitation", probability, cached, precipitationColor);
     $("precipitationIndexCard").title = cached
       ? "Shranjena verjetnost padavin"
       : "Verjetnost padavin v tej uri";

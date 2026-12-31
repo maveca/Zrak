@@ -85,11 +85,12 @@ const PhotoEffects = (() => {
     photo.style.setProperty("--hail-duration", hailLevel === 2 ? "0.32s" : "0.55s");
     const visibility =
       Number.isFinite(visibilityMeters) && visibilityMeters >= 0 ? visibilityMeters / 1000 : NaN;
-    const fogIntensity = Number.isFinite(visibility)
-      ? Math.max(0, Math.min(1, (5 - visibility) / 5))
+    const fogRaw = Number.isFinite(visibility)
+      ? Math.max(0, Math.min(1, (2.5 - visibility) / 2.5))
       : 0;
-    photo.style.setProperty("--fog-blur", `${(fogIntensity * 8).toFixed(1)}px`);
-    photo.style.setProperty("--fog-opacity", `${(fogIntensity * 0.3).toFixed(2)}`);
+    const fogIntensity = fogRaw * fogRaw;
+    photo.style.setProperty("--fog-blur", `${(fogIntensity * 6).toFixed(1)}px`);
+    photo.style.setProperty("--fog-opacity", `${(fogIntensity * 0.35).toFixed(2)}`);
     const cloudiness = Number.isFinite(cloudCover) ? Math.max(0, Math.min(100, cloudCover)) : NaN;
     const cloudDarkening = Number.isFinite(cloudiness)
       ? Math.max(0, Math.min(1, (cloudiness - 85) / 15))

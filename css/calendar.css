@@ -21,9 +21,9 @@
   align-items: center;
   gap: 12px;
 }
-.calendar-time {
+.calendar-indicator .calendar-time {
   white-space: nowrap;
-  color: #fff;
+  color: var(--accent);
 }
 .calendar-indicator[open] .calendar-month {
   margin-top: 14px;

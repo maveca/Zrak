@@ -1,8 +1,18 @@
 .index-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(110px, 1fr);
   gap: clamp(5px, 2vw, var(--card-gap));
   margin-top: var(--card-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.index-cards::-webkit-scrollbar {
+  display: none;
 }
 
 .index-card {
@@ -14,10 +24,10 @@
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 8px 4px;
-  align-content: start;
-  padding: 10px clamp(4px, 1.6vw, 10px) 9px;
-  font-size: min(8vw, 46px);
+  gap: 8px 6px;
+  align-content: space-between;
+  padding: 10px 10px 9px;
+  font-size: 36px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -35,9 +45,9 @@
 }
 
 .index-card[aria-pressed="true"] {
-  background: var(--soft);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--soft));
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .index-card[aria-pressed="true"] .index-card-title {
@@ -45,45 +55,70 @@
   font-weight: 650;
 }
 
+.index-card-weather-icon {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  height: 1em;
+  line-height: 1;
+}
+
+.index-card-weather-icon .weather-precipitation-icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+
 .index-card-icon {
-  width: 0.55em;
-  height: 0.79em;
-  transform: translateY(0.05em);
+  width: 0.62em;
+  height: 0.85em;
+  transform: none;
   color: var(--accent);
 }
 
 .index-card-icon.umbrella,
 .index-card-icon.air-flow,
 .index-card-icon.sun {
-  width: 0.79em;
+  width: 0.85em;
 }
 
 .index-card-reading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-self: end;
-  gap: 3px;
+  gap: 2px;
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1;
   min-height: 1em;
+  white-space: nowrap;
 }
 
 .index-card-reading .compact-reading {
-  font-size: 0.79em;
+  font-size: inherit;
 }
 
 @media (max-width: 459px) {
   .index-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .index-card {
-    padding-inline: 12px;
-    font-size: min(13vw, 46px);
+    padding: 9px 8px 8px;
+    font-size: 32px;
+  }
+
+  .index-card-unit {
+    margin-top: 0.25em;
+    font-size: 11px;
+  }
+
+  .index-card-title,
+  .index-card small {
+    font-size: 11px;
   }
 }
 
+#indexPrecipitation,
 #indexAqi,
 #indexUv {
   color: var(--index-color, var(--text));

@@ -8,29 +8,47 @@ const Forecast = (() => {
   let weatherTimelineClock = null;
 
   function updateWeatherNowMarker(now = new Date()) {
-    const marker = $("weatherNowMarker");
-    if (!marker || !weatherTimelineClock || !Number.isFinite(weatherTimelineClock.startHour)) {
-      if (marker) {
-        marker.hidden = true;
-      }
-      return;
-    }
-    const options = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
-    if (weatherTimelineClock.timeZone) {
+    const options = {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+    };
+    if (weatherTimelineClock?.timeZone) {
       options.timeZone = weatherTimelineClock.timeZone;
     }
     const parts = new Intl.DateTimeFormat("en-GB", options).formatToParts(now);
-    const hour = Number(parts.find((part) => part.type === "hour")?.value);
-    const minute = Number(parts.find((part) => part.type === "minute")?.value);
-    if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
-      marker.hidden = true;
-      return;
+    const part = (type) => parts.find((item) => item.type === type)?.value || "";
+    const currentDateKey = `${part("year")}-${part("month")}-${part("day")}`;
+    const currentHourKey = `${currentDateKey}T${part("hour")}`;
+
+    for (const item of document.querySelectorAll(".weather-hour[data-hour]")) {
+      item.classList.toggle("is-current", Boolean(weatherTimelineClock) && item.dataset.hour === currentHourKey);
     }
-    const elapsedMinutes =
-      (hour * 60 + minute - weatherTimelineClock.startHour * 60 + 1440) % 1440;
-    const elapsedHours = elapsedMinutes / 60;
-    marker.hidden = elapsedHours > 6;
-    marker.style.left = `${((elapsedHours + 0.5) / 7) * 100}%`;
+    for (const item of document.querySelectorAll(".daily-forecast-day[data-date]")) {
+      item.classList.toggle("is-current", Boolean(weatherTimelineClock) && item.dataset.date === currentDateKey);
+    }
+  }
+
+  function createWindDirectionArrow(windDirection) {
+    const direction = document.createElement("span");
+    direction.className = "weather-hour-wind-dir";
+    direction.setAttribute("aria-hidden", "true");
+    const arrow = Shared.svgElement("svg", {
+      viewBox: "0 0 12 12",
+      width: "10",
+      height: "10",
+    });
+    arrow.append(
+      Shared.svgElement("path", {
+        d: "M6 1L9.5 11L6 8.6L2.5 11Z",
+        fill: "currentColor",
+      }),
+    );
+    direction.append(arrow);
+    direction.style.transform = `rotate(${Math.round(windDirection + 180)}deg)`;
+    return direction;
   }
 
   function drawWeatherTimeline(hourly, startIndex, timeZone, cached) {
@@ -41,7 +59,13 @@ const Forecast = (() => {
     const codes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
     const dayFlags = Array.isArray(hourly.is_day) ? hourly.is_day : [];
     const temperatures = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+    const precipitationProbabilities = Array.isArray(hourly.precipitation_probability)
+      ? hourly.precipitation_probability
+      : [];
     const windSpeeds = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+    const windDirections = Array.isArray(hourly.wind_direction_10m)
+      ? hourly.wind_direction_10m
+      : [];
     const formatHourly = (value) => format(value, 0);
     const startTime = times[startIndex];
     weatherTimelineClock =
@@ -51,7 +75,7 @@ const Forecast = (() => {
             timeZone: typeof timeZone === "string" ? timeZone : "",
           }
         : null;
-    for (let offset = 0; offset < 7; offset++) {
+    for (let offset = 0; offset < 24; offset++) {
       const index = startIndex + offset;
       const time = times[index];
       if (typeof time !== "string") {
@@ -61,46 +85,48 @@ const Forecast = (() => {
       const code = numeric(rawCode);
       const state = weatherPresentation(code, dayFlags[index] === 1);
       const temperature = temperatures[index];
+      const probabilityValue = precipitationProbabilities[index];
+      const probabilityLabel =
+        typeof probabilityValue === "number" && Number.isFinite(probabilityValue)
+          ? `${formatHourly(probabilityValue)}%`
+          : "—";
       const wind = windSpeeds[index];
+      const windDirection = numeric(windDirections[index]);
       const temperatureLabel = formatHourly(temperature);
       const windLabel = formatHourly(wind);
       const item = document.createElement("div");
       item.className = "weather-hour";
+      item.dataset.hour = time.slice(0, 13);
       item.setAttribute("role", "listitem");
       item.setAttribute(
         "aria-label",
-        `${time.slice(11, 16)}: ${state.description}, ${temperatureLabel} °C, veter ${windLabel} km/h`,
+        `${time.slice(11, 16)}: ${state.description}, ${temperatureLabel} °C, padavine ${probabilityLabel}, veter ${windLabel} km/h`,
       );
-      const values = document.createElement("span");
-      values.className = "weather-hour-values";
       const temperatureValue = document.createElement("span");
       temperatureValue.className = "weather-hour-temperature";
       temperatureValue.textContent = `${temperatureLabel} °C`;
+      const precipitationValue = document.createElement("span");
+      precipitationValue.className = "weather-hour-precipitation";
+      precipitationValue.textContent = `☂ ${probabilityLabel}`;
       const windValue = document.createElement("span");
       windValue.className = "weather-hour-wind";
       windValue.textContent = `${windLabel} km/h`;
-      values.append(temperatureValue, windValue);
       const icon = document.createElement("span");
       icon.className = state.icon === "☁" ? "weather-hour-icon cloud-icon" : "weather-hour-icon";
       icon.setAttribute("aria-hidden", "true");
       icon.title = state.description;
       appendWeatherIcon(icon, state);
-      const tick = document.createElement("span");
-      tick.className = "weather-hour-tick";
-      tick.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
       label.className = "weather-hour-time";
       label.textContent = time.slice(11, 16);
-      item.append(icon, values, tick, label);
+      item.append(label, icon, temperatureValue, precipitationValue, windValue);
+      if (Number.isFinite(windDirection)) {
+        item.append(createWindDirectionArrow(windDirection));
+      }
       timeline.append(item);
     }
     if (timeline.childElementCount) {
       timeline.classList.add("has-hours");
-      const marker = document.createElement("span");
-      marker.className = "weather-now-marker";
-      marker.id = "weatherNowMarker";
-      marker.setAttribute("aria-hidden", "true");
-      timeline.append(marker);
       updateWeatherNowMarker();
     } else {
       weatherTimelineClock = null;
@@ -114,7 +140,7 @@ const Forecast = (() => {
   function drawDailyForecast(daily, cached) {
     const forecast = $("dailyForecast");
     forecast.replaceChildren();
-    const dates = Array.isArray(daily.time) ? daily.time.slice(0, 7) : [];
+    const dates = Array.isArray(daily.time) ? daily.time.slice(0, 14) : [];
     if (!dates.length) {
       const message = document.createElement("span");
       message.className = "daily-forecast-message";
@@ -144,13 +170,12 @@ const Forecast = (() => {
           : "—";
       const dayName = cached
         ? `${Number(date.slice(8, 10))}. ${Number(date.slice(5, 7))}.`
-        : index === 0
-          ? "Danes"
-          : new Intl.DateTimeFormat("sl-SI", { weekday: "short", timeZone: "UTC" }).format(
-              new Date(`${date}T12:00:00Z`),
-            );
+        : new Intl.DateTimeFormat("sl-SI", { weekday: "short", timeZone: "UTC" }).format(
+            new Date(`${date}T12:00:00Z`),
+          );
       const item = document.createElement("div");
       item.className = "daily-forecast-day";
+      item.dataset.date = date;
       item.setAttribute("role", "listitem");
       item.setAttribute(
         "aria-label",
@@ -176,9 +201,18 @@ const Forecast = (() => {
       const precipitation = document.createElement("span");
       precipitation.className = "daily-forecast-precipitation";
       precipitation.textContent = `☂ ${probability}`;
-      item.append(name, icon, temperatures, precipitation);
+      const windSpeed = numeric(daily.wind_speed_10m_max?.[index]);
+      const windDirection = numeric(daily.wind_direction_10m_dominant?.[index]);
+      const wind = document.createElement("span");
+      wind.className = "daily-forecast-wind";
+      wind.textContent = `${format(windSpeed, 0)} km/h`;
+      item.append(name, icon, temperatures, precipitation, wind);
+      if (Number.isFinite(windDirection)) {
+        item.append(createWindDirectionArrow(windDirection));
+      }
       forecast.append(item);
     }
+    updateWeatherNowMarker();
   }
 
   return { drawWeatherTimeline, drawDailyForecast, updateWeatherNowMarker };

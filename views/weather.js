@@ -4,10 +4,12 @@ document.getElementById("weatherCard").innerHTML = /* HTML */ `
   <summary class="hero-summary">
     <div class="weather-summary-main">
       <div class="weather-heading-row">
-        <div class="weather-title" id="weatherTitle">Vreme - trenutno stanje</div>
-        <div class="weather-temperature" id="weatherTemperature">—</div>
-        <div class="weather-description" id="weatherCondition">Pridobivam podatke …</div>
-        <div class="weather-unit">°C</div>
+        <div class="weather-title" id="weatherTitle">Vreme</div>
+        <div class="metric-reading weather-reading">
+          <div class="weather-temperature" id="weatherTemperature">—</div>
+          <div class="unit weather-unit">°C</div>
+        </div>
+        <div class="weather-description" id="weatherCondition">Trenutno stanje in napoved za 24 ur</div>
       </div>
       <div
         class="weather-timeline"

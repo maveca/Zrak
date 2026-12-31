@@ -2,7 +2,8 @@
 
 const IndexCard = {
   cardMap: {
-    temperatureIndexCard: "weatherCard",
+    weatherIndexCard: "weatherCard",
+    temperatureIndexCard: "temperatureCard",
     precipitationIndexCard: "precipitationCard",
     airQualityIndexCard: "airQualityCard",
     uvIndexCard: "uvCard",

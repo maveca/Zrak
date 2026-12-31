@@ -2,7 +2,7 @@
 
 // Ob spremembi predpomnjenih datotek zvišaj različico.
 const CACHE_PREFIX = "zrak-pwa-";
-const CACHE = CACHE_PREFIX + "v138";
+const CACHE = CACHE_PREFIX + "v162";
 
 const FILES = [
   "./",
@@ -24,6 +24,7 @@ const FILES = [
   // Predloge HTML
   "./views/photo.js",
   "./views/photo/simulation.js",
+  "./views/index-card/weather.js",
   "./views/index-card/temperature.js",
   "./views/index-card/precipitation.js",
   "./views/index-card/air-quality.js",
