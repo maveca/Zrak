@@ -1,8 +1,8 @@
 .index-cards {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(110px, 1fr);
-  gap: clamp(5px, 2vw, var(--card-gap));
+  grid-auto-columns: minmax(70px, 1fr);
+  gap: 5px;
   margin-top: var(--card-gap);
   overflow-x: auto;
   overflow-y: hidden;
@@ -22,12 +22,13 @@
   color: inherit;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto;
+  justify-content: center;
   align-items: center;
-  gap: 8px 6px;
+  gap: 6px 5px;
   align-content: space-between;
-  padding: 10px 10px 9px;
-  font-size: 36px;
+  padding: 7px 4px 6px;
+  font-size: 24px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -84,7 +85,7 @@
 .index-card-reading {
   display: flex;
   align-items: flex-start;
-  justify-self: end;
+  justify-self: start;
   gap: 2px;
   font-weight: 650;
   letter-spacing: -0.04em;
@@ -99,22 +100,23 @@
 
 @media (max-width: 459px) {
   .index-cards {
-    gap: 6px;
+    gap: 4px;
   }
 
   .index-card {
-    padding: 9px 8px 8px;
-    font-size: 32px;
+    padding: 6px 3px 5px;
+    gap: 4px 2px;
+    font-size: 18px;
   }
 
   .index-card-unit {
-    margin-top: 0.25em;
-    font-size: 11px;
+    margin-top: 0.15em;
+    font-size: 8px;
   }
 
   .index-card-title,
   .index-card small {
-    font-size: 11px;
+    font-size: 9px;
   }
 }
 
@@ -130,8 +132,8 @@
 
 .index-card-unit {
   align-self: flex-start;
-  margin-top: 0.55em;
-  font-size: 12px;
+  margin-top: 0.2em;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: normal;
   color: var(--muted);
@@ -144,7 +146,7 @@
 }
 
 .index-card-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
   color: var(--muted);
 }

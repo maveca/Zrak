@@ -2,21 +2,22 @@
 
 ## Glavni deli vmesnika (UI)
 
-Aplikacija je razdeljena na naslednjih šest logičnih delov, razporejenih od zgoraj navzdol v `index.html`:
+Aplikacija je razdeljena na naslednje logične dele, razporejene od zgoraj navzdol v `index.html`:
 
 1. **Header** (`<header>` v `index.html`)
-   - Blagovna znamka `ZRAK`, gumb za osvežitev (`#refresh`), prikaz lokacije (`#location`) in izbira barvne teme (`#themeChoice`: svetla, temna, sistem).
+   - Blagovna znamka `ZRAK`, gumb za osvežitev (`#refresh`) in prikaz lokacije (`#location`).
    - Pod glavo je po potrebi prikazano obvestilo o shranjenih podatkih brez povezave (`#dataNotice`).
-   - Logika: `js/theme.js`, `js/places.js`, `js/offline.js`, `js/app.js`.
+   - Logika: `js/places.js`, `js/offline.js`, `js/app.js`.
 
 2. **Main Picture** (`<figure class="photo" id="weatherPhoto">`)
-   - Glavna fotografija lokacije/kakovosti zraka (dnevne v `assets/`, nočne v `night-assets/`) z vremenskimi sloji (padavine, megla, oblaki, bliskanje, zora/mrak).
+   - Glavna fotografija lokacije/kakovosti zraka (dnevne v `assets/`, nočne v `night-assets/`) z vremenskimi sloji (padavine, megla/vidljivost pod 2,5 km, oblaki, bliskanje, zora/mrak).
    - Predloga: `views/photo.js`.
    - Slogi: `css/photo.css`.
    - Logika: `js/photo.js`, `js/photo-effects.js`.
 
 3. **IndexCards** (`<div class="index-cards">`)
-   - Štirje kompaktni gumbi za hiter pregled in izbiro kazalnika (`aria-pressed`):
+   - Pet gumbov v vodoravno drsni vrstici brez drsnega traku (`aria-pressed`):
+     - Vreme (`#weatherIndexCard`, privzeto aktiven) — `views/index-card/weather.js`
      - Temperatura (`#temperatureIndexCard`) — `views/index-card/temperature.js`
      - Padavine (`#precipitationIndexCard`) — `views/index-card/precipitation.js`
      - Kakovost zraka (`#airQualityIndexCard`) — `views/index-card/air-quality.js`
@@ -24,23 +25,27 @@ Aplikacija je razdeljena na naslednjih šest logičnih delov, razporejenih od zg
    - Slogi: `css/index-card.css`.
    - Logika: `js/index-card.js`.
 
-4. **TestingSwitches** (`<fieldset class="photo-simulation" id="photoSimulationControls" hidden>`)
-   - Kontrolniki za lokalno simulacijo fotografij in vremenskih slojev (vidni samo pri lokalnem odpiranju prek `file://`), skupaj z opombo `#photoSimulationNote`.
-   - Predloga: `views/photo/simulation.js`.
-   - Logika: `js/photo.js`.
+4. **Active MainCard Placeholder** (`#activeMainCardPlaceholder`)
+   - Prikazuje samo glavno kartico trenutno aktivnega gumba `IndexCards`; ostale so skrite (`hidden`).
 
-5. **MainCards** (glavne kartice na strani)
-   - `<details id="weatherCard">` — trenutno vreme, urna napoved in priporočilo (`views/weather.js`, `css/weather.css`, `js/weather.js`, `js/forecast.js`).
-   - `<details id="precipitationCard">` — verjetnost padavin (`views/precipitation.js`, `css/precipitation.css`).
+5. **MainCards** (glavne kartice na strani; podkartice so vedno prikazane brez strnjevanja)
+   - `<details id="weatherCard" open>` — trenutno vreme, 24-urna in 14-dnevna napoved (`views/weather.js`, `css/weather.css`, `js/weather.js`, `js/forecast.js`).
+   - `<section id="temperatureCard">` — temperatura zraka, zračni tlak in veter (`views/precipitation/temperature.js`, `css/weather.css`, `js/weather.js`).
+   - `<details id="precipitationCard" open>` — verjetnost padavin (`views/precipitation.js`, `css/precipitation.css`).
    - `<section id="airQualityCard">` — evropski indeks kakovosti zraka EAQI in priporočilo za sprehod (`views/air-quality.js`, `css/cards.css`, `js/air-quality.js`).
-   - `<details id="uvCard">` — UV-indeks in astronomski podatki (`views/astronomy.js`, `css/astronomy.css`, `js/astronomy.js`).
-   - `<details id="calendarCard">` — trenutni datum/čas in mesečni koledar (`views/calendar.js`, `css/calendar.css`, `js/calendar.js`).
+   - `<details id="uvCard" open>` — UV-indeks in astronomski podatki (`views/astronomy.js`, `css/astronomy.css`, `js/astronomy.js`).
+   - `<details id="calendarCard">` — trenutni datum/čas (ura v `var(--accent)`) in mesečni koledar (`views/calendar.js`, `css/calendar.css`, `js/calendar.js`).
 
-6. **SubCards** (podkartice znotraj razširjenih `MainCards`)
-   - `views/weather/daily-forecast.js` — sedemdnevna vremenska napoved v `weatherCard`.
-   - `views/precipitation/` — `temperature.js`, `humidity.js`, `visibility.js`, `pressure.js`, `wind.js`, `cloud-cover.js` v `precipitationCard`.
+6. **SubCards** (podkartice znotraj `MainCards`)
+   - `views/weather/daily-forecast.js` — 14-dnevna vremenska napoved v `weatherCard`.
+   - `views/precipitation/` — `pressure.js` in `wind.js` v `temperatureCard`; `humidity.js`, `visibility.js` in `cloud-cover.js` v `precipitationCard`.
    - `views/air-quality/` — `pm25.js`, `pm10.js`, `no2.js`, `o3.js`, `co.js`, `so2.js` v `airQualityCard`.
    - `views/astronomy/` — `sun.js` in `moon.js` v `uvCard`.
+
+7. **TestingSwitches** (`<fieldset class="photo-simulation" id="photoSimulationControls" hidden>`)
+   - Kontrolniki za lokalno simulacijo fotografij, vremenskih slojev in barvne teme (`#themeChoice`, privzeto vedno `"system"`), prikazani pod koledarjem samo pri lokalnem odpiranju prek `file://`, skupaj z opombo `#photoSimulationNote`.
+   - Predloga: `views/photo/simulation.js`.
+   - Logika: `js/photo.js`, `js/theme.js`.
 
 ## Ključna pravila pri delu s kodo
 
